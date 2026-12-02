@@ -55,8 +55,10 @@ type Milestone = {
   skills: string[];
 };
 
+// Update this year annually so the matching milestone receives the "Now" label.
 const currentYear = 2026;
 
+// Replace these sample entries with accurate career milestones, kept in chronological order.
 const milestones: Milestone[] = [
   {
     year: 2026,
@@ -324,9 +326,9 @@ export default function CareerTimeline() {
                     x2="100%"
                     y2="0%"
                   >
-                    <stop offset="0%" stopColor="#b58b65" />
-                    <stop offset="60%" stopColor="#e5b98d" />
-                    <stop offset="100%" stopColor="#fff0d8" />
+                    <stop offset="0%" stopColor="#0D9488" />
+                    <stop offset="60%" stopColor="#2DD4BF" />
+                    <stop offset="100%" stopColor="#F8FAFC" />
                   </linearGradient>
                   <filter
                     id={`${svgId}-glow`}

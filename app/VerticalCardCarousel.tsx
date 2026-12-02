@@ -29,44 +29,53 @@ type Card = {
   title: string;
   description: string;
   technologies: string[];
+  href: string;
 };
 
+// Edit project names, descriptions, technologies, and destinations here.
+// Empty href values disable links; add each real project URL before launch.
 const cards: Card[] = [
   {
     id: 1,
     title: "Executive360",
     description: "AI-powered desktop assistant.",
     technologies: ["TypeScript", "AI"],
+    href: "",
   },
   {
     id: 2,
     title: "COITB Portal",
     description: "Professional certification platform.",
     technologies: ["React", "API"],
+    href: "",
   },
   {
     id: 3,
     title: "Era Academy",
     description: "Technology training platform.",
     technologies: ["React", "Vite"],
+    href: "",
   },
   {
     id: 4,
     title: "Project Four",
     description: "Future project showcase.",
     technologies: ["Next.js", "React"],
+    href: "",
   },
   {
     id: 5,
     title: "Project Five",
     description: "Future project showcase.",
     technologies: ["Python", "API"],
+    href: "",
   },
   {
     id: 6,
     title: "Project Six",
     description: "Future project showcase.",
     technologies: ["SQL", "Node.js"],
+    href: "",
   },
 ];
 
@@ -85,6 +94,7 @@ export default function VerticalCardCarousel() {
 
     if (!statsElement) return;
 
+    // Displayed portfolio totals; replace these sample figures with accurate numbers before launch.
     const targets = {
       projects: 4,
       customers: 0,
@@ -203,7 +213,9 @@ export default function VerticalCardCarousel() {
         </div>
 
         <div className={styles.carouselColumn}>
-          <div className={styles.carousel}>
+          <div
+            className={styles.carousel}
+          >
             {cards.map((card, index) => {
               let offset = index - activeIndex;
 
@@ -226,11 +238,6 @@ export default function VerticalCardCarousel() {
                   ? 1
                   : Math.max(0.55, 1 - distance * 0.12);
 
-              const opacity =
-                offset === 0
-                  ? 1
-                  : Math.max(0.2, 1 - distance * 0.22);
-
               const translateY = offset * 80;
 
               const isActive = offset === 0;
@@ -247,14 +254,25 @@ export default function VerticalCardCarousel() {
                       rotateX(${offset * -8}deg)
                       scale(${scale})
                     `,
-                    opacity,
                     zIndex: 100 - distance,
                   }}
                 >
-                  <div
+                  <a
                     className={`${styles.card} ${
                       isActive ? styles.active : ""
-                    } ${flipped && isActive ? styles.flipped : ""}`}
+                    } ${
+                      flipped && isActive ? styles.flipped : ""
+                    }`}
+                    href={card.href || undefined}
+                    target={card.href ? "_blank" : undefined}
+                    rel={card.href ? "noopener noreferrer" : undefined}
+                    aria-label={
+                      card.href
+                        ? `${card.title} project (opens in a new tab)`
+                        : `${card.title} project link (destination not set)`
+                    }
+                    aria-disabled={!card.href}
+                    tabIndex={card.href ? 0 : -1}
                   >
                     {/* FRONT */}
                     <div className={`${styles.face} ${styles.front}`}>
@@ -293,7 +311,7 @@ export default function VerticalCardCarousel() {
                         ))}
                       </div>
                     </div>
-                  </div>
+                  </a>
                 </div>
               );
             })}

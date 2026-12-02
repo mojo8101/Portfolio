@@ -1,5 +1,6 @@
-import Link from "next/link";
+import HeroButtons from "./HeroButtons";
  
+// Landing-page introduction and decorative laptop illustration; personalize the copy before launch.
 export default function Hero() {
   return (
 <section className="hero" id="home">
@@ -29,17 +30,7 @@ export default function Hero() {
             scalability, and modern technologies.
 </p>
  
-          <div className="hero-buttons">
- 
-            <Link href="#projects" className="btn-primary">
-              View Projects <span>→</span>
-</Link>
- 
-            <Link href="/about" className="btn-secondary">
-              About Me
-</Link>
- 
-          </div>
+          <HeroButtons />
 </div>
  
         {/* RIGHT SIDE - INTERACTIVE LAPTOP */}

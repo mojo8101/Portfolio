@@ -1,4 +1,5 @@
 {
+  // TypeScript compiler settings and module resolution for the Next.js app.
   "compilerOptions": {
     "target": "ES2017",
     "lib": ["dom", "dom.iterable", "esnext"],
@@ -19,6 +20,7 @@
       }
     ],
     "paths": {
+      // Allows imports such as @/app-file from the project root.
       "@/*": ["./*"]
     }
   },

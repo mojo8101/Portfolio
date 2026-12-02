@@ -8,6 +8,7 @@ import type { CSSProperties } from "react";
 ======================================== */
  
 const projects = [
+  // Keep image/video paths aligned with files placed under public/.
   {
     id: 1,
     title: "Executive360",
@@ -116,7 +117,7 @@ function ProjectCard({
 <div
         className="project-thumbnail"
         style={{
-          backgroundImage: `url("${project.image}"), linear-gradient(135deg, #342319, #9c7654)`,
+          backgroundImage: `url("${project.image}"), linear-gradient(135deg, #06141B, #0D9488)`,
         }}
 >
  
@@ -167,6 +168,7 @@ function ProjectCard({
    ROTARY PROJECT DECK
 ======================================== */
  
+// This alternate gallery is not currently mounted by app/page.tsx; import it there if you choose this design.
 export default function ProjectDeck() {
  
   const sectionRef = useRef<HTMLElement>(null);
