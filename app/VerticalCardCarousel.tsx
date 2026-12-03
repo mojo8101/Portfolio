@@ -34,6 +34,7 @@ type Card = {
   technologies: string[];
   href: string;
   image?: string;
+  alt?: string;
 };
 
 // Edit project names, descriptions, technologies, and destinations here.
@@ -46,6 +47,7 @@ const cards: Card[] = [
     technologies: ["JavaScript", "React", "Vite"],
     href: "http://beans-bay.vercel.app/",
     image: "/images/BeansPlace.png.png",
+    alt: "The Beans Place project preview",
   },
   {
     id: 2,
@@ -54,6 +56,7 @@ const cards: Card[] = [
     technologies: ["JavaScript"],
     href: "https://vintage-barbershop-theta.vercel.app/",
     image: "/images/Barbershop.png.png",
+    alt: "Barbershop project preview",
   },
   {
     id: 3,
@@ -61,14 +64,17 @@ const cards: Card[] = [
     description: "AI app project.",
     technologies: ["Node.js, TSX, API"],
     href: "https://ai-app-testing-class.vercel.app/",
-    image: "/images/AI%20app%20project.png",
+    image: "/images/AI app project.png",
+    alt: "AI App Project preview"
   },
   {
     id: 4,
-    title: "Project Four",
-    description: "Future project showcase.",
-    technologies: ["Next.js", "React"],
-    href: "",
+    title: "Jewelry Store",
+    description: "Custom jewelry store website.",
+    technologies: ["JavaScript"],
+    href: "https://alisonwounderland.vercel.app/",
+    image: "/images/Alisonwounderland.png",
+    alt: "Jewelry Store project preview"
   },
   {
     id: 5,
@@ -76,6 +82,7 @@ const cards: Card[] = [
     description: "Future project showcase.",
     technologies: ["Python", "API"],
     href: "",
+    alt: "Project Five preview"
   },
   {
     id: 6,
@@ -83,6 +90,7 @@ const cards: Card[] = [
     description: "Future project showcase.",
     technologies: ["SQL", "Node.js"],
     href: "",
+    alt: "Project Six preview"
   },
 ];
 
