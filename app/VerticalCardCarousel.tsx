@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 const styles = {
   section: "section",
@@ -22,6 +23,8 @@ const styles = {
   number: "number",
   technologies: "technologies",
   controls: "controls",
+  cardImage: "cardImage",
+  frontWithImage: "frontWithImage",
 } as const;
 
 type Card = {
@@ -30,6 +33,7 @@ type Card = {
   description: string;
   technologies: string[];
   href: string;
+  image?: string;
 };
 
 // Edit project names, descriptions, technologies, and destinations here.
@@ -37,24 +41,27 @@ type Card = {
 const cards: Card[] = [
   {
     id: 1,
-    title: "Executive360",
-    description: "AI-powered desktop assistant.",
-    technologies: ["TypeScript", "AI"],
-    href: "",
+    title: "The Beans Place",
+    description: "Bean's place project website.",
+    technologies: ["JavaScript", "React", "Vite"],
+    href: "http://beans-bay.vercel.app/",
+    image: "/images/BeansPlace.png.png",
   },
   {
     id: 2,
-    title: "COITB Portal",
-    description: "Professional certification platform.",
-    technologies: ["React", "API"],
-    href: "",
+    title: "Barbershop Website",
+    description: "Barbershop project website.",
+    technologies: ["JavaScript"],
+    href: "https://vintage-barbershop-theta.vercel.app/",
+    image: "/images/Barbershop.png.png",
   },
   {
     id: 3,
-    title: "Era Academy",
-    description: "Technology training platform.",
-    technologies: ["React", "Vite"],
-    href: "",
+    title: "AI App Project",
+    description: "AI app project.",
+    technologies: ["Node.js, TSX, API"],
+    href: "https://ai-app-testing-class.vercel.app/",
+    image: "/images/AI%20app%20project.png",
   },
   {
     id: 4,
@@ -80,7 +87,7 @@ const cards: Card[] = [
 ];
 
 export default function VerticalCardCarousel() {
-  const [activeIndex, setActiveIndex] = useState(3);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [counts, setCounts] = useState({
     projects: 0,
@@ -275,10 +282,25 @@ export default function VerticalCardCarousel() {
                     tabIndex={card.href ? 0 : -1}
                   >
                     {/* FRONT */}
-                    <div className={`${styles.face} ${styles.front}`}>
+                    <div
+                      className={`${styles.face} ${styles.front}${
+                        card.image ? ` ${styles.frontWithImage}` : ""
+                      }`}
+                    >
                       <span className={styles.number}>
                         {String(card.id).padStart(2, "0")}
                       </span>
+
+                      {card.image && (
+                        <div className={styles.cardImage}>
+                          <Image
+                            src={card.image}
+                            alt={`${card.title} project preview`}
+                            fill
+                            sizes="(max-width: 700px) 280px, 320px"
+                          />
+                        </div>
+                      )}
 
                       <h2>{card.title}</h2>
 

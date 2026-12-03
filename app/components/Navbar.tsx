@@ -1,17 +1,88 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Image from "next/image";
 
 // Keep these route hrefs aligned with the folders under app/.
 export default function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [hoveredItem, setHoveredItem] = useState<number | null>(null);
+  const [pill, setPill] = useState({ left: 0, width: 0, ready: false });
+  const [layoutTransitioning, setLayoutTransitioning] = useState(false);
+  const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const navRef = useRef<HTMLDivElement>(null);
+  const lastScrolled = useRef(false);
+  const navItems = [
+    { href: "/", label: "Home" },
+    { href: "/about", label: "About Me" },
+    { href: "/contact", label: "Contact" },
+  
+  ];
+  const activeIndex = navItems.findIndex((item) => item.href === pathname);
+  const targetIndex = hoveredItem ?? activeIndex;
 
   useEffect(() => {
+    let frame = 0;
+
+    const updatePill = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const link = linkRefs.current[targetIndex];
+        const nav = navRef.current;
+
+        if (!link || !nav) {
+          setPill({ left: 0, width: 0, ready: false });
+          return;
+        }
+
+        const linkRect = link.getBoundingClientRect();
+        const navRect = nav.getBoundingClientRect();
+
+        setPill({
+          left: linkRect.left - navRect.left - nav.clientLeft,
+          width: linkRect.width,
+          ready: true,
+        });
+      });
+    };
+
+    updatePill();
+    window.addEventListener("resize", updatePill);
+
+    const observer = new ResizeObserver(updatePill);
+    if (navRef.current) {
+      observer.observe(navRef.current);
+    }
+    linkRefs.current.forEach((link) => {
+      if (link) observer.observe(link);
+    });
+
+    return () => {
+      window.removeEventListener("resize", updatePill);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [targetIndex, scrolled]);
+
+  useEffect(() => {
+    let layoutTimer: number | undefined;
+
     const handleScroll = () => {
-      setScrolled(window.scrollY > 80);
+      const nextScrolled = window.scrollY > 80;
+
+      if (lastScrolled.current !== nextScrolled) {
+        lastScrolled.current = nextScrolled;
+        setLayoutTransitioning(true);
+        window.clearTimeout(layoutTimer);
+        layoutTimer = window.setTimeout(() => {
+          setLayoutTransitioning(false);
+        }, 500);
+      }
+
+      setScrolled(nextScrolled);
     };
 
     handleScroll();
@@ -19,6 +90,7 @@ export default function Navbar() {
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      window.clearTimeout(layoutTimer);
     };
   }, []);
 
@@ -32,22 +104,33 @@ export default function Navbar() {
         aria-label="Main navigation"
         className={`relative mx-auto flex items-center transition-all duration-500 ease-in-out motion-reduce:transition-none ${
           scrolled
-            ? "left-6 w-fit min-w-[260px] justify-center rounded-full border border-[#1E4754] bg-[#020617]/90 px-4 py-3 shadow-[0_10px_50px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:min-w-[380px]"
-            : "w-full border-b border-[#0D9488]/40 bg-[#06141B]/90 px-4 py-4 backdrop-blur-md sm:px-6 sm:py-5"
+            ? "left-6 w-full max-w-[240px] justify-center rounded-full px-1 py-1 sm:max-w-[380px]"
+            : "left-0 w-full max-w-[100vw] border-b border-[#0D9488]/40 bg-[#06141B]/90 px-4 py-4 backdrop-blur-md sm:px-6 sm:py-5"
         }`}
       >
         <Link
           href="/"
           aria-label="Joseph Beardsley home"
-          className={`group flex items-center transition-all duration-500 motion-reduce:transition-none ${
+          className={`group flex w-max shrink-0 items-center gap-2 transition-all duration-500 motion-reduce:transition-none ${
             scrolled
-              ? "absolute right-full top-1/2 mr-3 -translate-y-1/2"
+              ? "absolute right-full top-1/2 z-20 mr-3 -translate-y-1/2"
               : "relative mr-auto"
           }`}
         >
-          {/* Full-name wordmark is visible at the top; update this text if the display name changes. */}
+          <Image
+            src="/images/logo.svg"
+            alt="JB logo"
+            width={80}
+            height={47}
+            className={`h-auto w-12 transition-all duration-500 motion-reduce:transition-none sm:w-16 ${
+              scrolled
+                ? "relative scale-100 opacity-100"
+                : "pointer-events-none absolute scale-75 opacity-0"
+            }`}
+            priority
+          />
           <span
-            className={`whitespace-nowrap text-base font-bold tracking-tight text-[#F0FDFA] transition-all duration-500 motion-reduce:transition-none sm:text-2xl ${
+            className={`hidden whitespace-nowrap text-base font-bold tracking-tight text-[#F0FDFA] transition-all duration-500 motion-reduce:transition-none sm:inline-block sm:text-2xl ${
               scrolled
                 ? "pointer-events-none absolute scale-75 opacity-0"
                 : "relative scale-100 opacity-100"
@@ -55,40 +138,47 @@ export default function Navbar() {
           >
             Joseph Beardsley
           </span>
-          {/* Compact initials show after scrolling; the link stays outside the pill. */}
-          <span
-            className={`whitespace-nowrap text-3xl font-black italic leading-none tracking-[-0.18em] text-[#2DD4BF] drop-shadow-[0_0_8px_rgba(45,212,191,0.35)] transition-all duration-500 motion-reduce:transition-none sm:text-4xl ${
-              scrolled
-                ? "relative scale-100 opacity-100"
-                : "pointer-events-none absolute scale-75 opacity-0"
-            }`}
-          >
-            J<span className="text-[#F0FDFA]">B</span>
-          </span>
         </Link>
 
         <div
-          className={`flex items-center transition-all duration-500 motion-reduce:transition-none ${
-            scrolled ? "gap-1 sm:gap-2" : "gap-1 sm:gap-4 lg:gap-10"
+          ref={navRef}
+          className={`nav-links relative flex items-center transition-all duration-500 motion-reduce:transition-none ${
+            scrolled ? "pill-nav flex-1 gap-0" : "gap-1 sm:gap-4 lg:gap-10"
           }`}
+          onMouseLeave={() => setHoveredItem(null)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              setHoveredItem(null);
+            }
+          }}
         >
-          <NavLink href="/" active={pathname === "/"} scrolled={scrolled}>
-            Home
-          </NavLink>
-          <NavLink
-            href="/about"
-            active={pathname === "/about"}
-            scrolled={scrolled}
-          >
-            About Me
-          </NavLink>
-          <NavLink
-            href="/contact"
-            active={pathname === "/contact"}
-            scrolled={scrolled}
-          >
-            Contact
-          </NavLink>
+          <div
+            aria-hidden="true"
+            className={`nav-slider ${
+              layoutTransitioning ? "nav-slider-follow-layout" : ""
+            } ${scrolled ? "" : "nav-slider-expanded"}`}
+            style={{
+              left: pill.left,
+              width: pill.width,
+              opacity: pill.ready ? 1 : 0,
+            }}
+          />
+          {navItems.map((item, index) => (
+            <NavLink
+              key={item.href}
+              ref={(element) => {
+                linkRefs.current[index] = element;
+              }}
+              href={item.href}
+              active={pathname === item.href}
+              scrolled={scrolled}
+              selected={targetIndex === index}
+              onFocus={() => setHoveredItem(index)}
+              onMouseEnter={() => setHoveredItem(index)}
+            >
+              {item.label}
+            </NavLink>
+          ))}
         </div>
 
         <Link
@@ -111,20 +201,29 @@ function NavLink({
   children,
   active,
   scrolled,
+  selected,
+  onFocus,
+  onMouseEnter,
+  ref,
 }: {
   href: string;
   children: React.ReactNode;
   active: boolean;
   scrolled: boolean;
+  selected: boolean;
+  onFocus: () => void;
+  onMouseEnter: () => void;
+  ref: (element: HTMLAnchorElement | null) => void;
 }) {
   return (
     <Link
+      ref={ref}
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`relative rounded-full font-medium transition-all duration-300 motion-reduce:transition-none ${
-        active
-          ? "bg-[#2DD4BF] text-[#06141B] shadow-[0_0_25px_rgba(45,212,191,0.25)]"
-          : "text-[#F0FDFA] hover:bg-[#0D9488]/20 hover:text-[#2DD4BF]"
+      onFocus={onFocus}
+      onMouseEnter={onMouseEnter}
+      className={`nav-link relative rounded-full font-medium transition-all duration-300 motion-reduce:transition-none ${
+        selected ? "is-selected" : ""
       } ${
         scrolled
           ? "px-2 py-3 text-[11px] sm:px-5 sm:text-sm"

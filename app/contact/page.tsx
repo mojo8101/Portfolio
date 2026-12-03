@@ -23,9 +23,15 @@ export default function ContactPage() {
             </span>
           </h1>
 
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-[#94A3B8]">
-            Have a project, question, or idea? Send me a message and
-            let&apos;s start a conversation.
+          <p className="mx-auto mt-6 max-w-2xl text-lg font-medium leading-8 text-[#CBD5E1] sm:text-xl">
+            Have a{" "}
+            <span className="font-semibold text-[#F0FDFA]">
+              project, question, or idea?
+            </span>{" "}
+            <span className="font-semibold text-[#2DD4BF]">
+              Send me a message
+            </span>{" "}
+            and let&apos;s start a conversation.
           </p>
 
           <div className="mx-auto mt-8 h-px w-24 bg-gradient-to-r from-transparent via-[#2DD4BF] to-transparent" />

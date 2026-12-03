@@ -42,7 +42,7 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--text);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-space-grotesk), Arial, Helvetica, sans-serif;
 }
  
 button,
@@ -644,6 +644,104 @@ a {
  
 }
 
+.pill-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 6px;
+  border: 1px solid rgba(80, 220, 255, 0.25);
+  border-radius: 999px;
+  background: rgba(2, 7, 24, 0.92);
+  overflow: hidden;
+  z-index: 10;
+}
+
+.nav-slider {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 0;
+  height: calc(100% - 12px);
+  border-radius: 999px;
+  background: #2dd4c8;
+  box-shadow: 0 0 20px rgba(45, 212, 200, 0.25);
+  transition:
+    left 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.15s ease;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.nav-links .nav-link {
+  position: relative;
+  z-index: 1;
+  color: #f0fdfa;
+  background: transparent;
+  box-shadow: none;
+}
+
+.nav-links .nav-link.is-selected {
+  color: #06131a;
+}
+
+.pill-nav .nav-link {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 0;
+  padding: 12px 14px;
+  color: white;
+  background: transparent;
+  box-shadow: none;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  user-select: none;
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (max-width: 600px) {
+  .pill-nav {
+    padding: 5px;
+  }
+
+  .pill-nav .nav-link {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .nav-slider {
+    top: 5px;
+    height: calc(100% - 10px);
+  }
+}
+
+.nav-slider-expanded {
+  top: 0;
+  height: 100%;
+}
+
+.nav-slider-follow-layout {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-slider {
+    transition: none;
+  }
+
+  .pill-nav .nav-link {
+    transition: none;
+  }
+}
+
 @media (hover: none) {
   .btn-primary:hover {
     background: var(--primary-hover);
@@ -969,6 +1067,29 @@ a {
     );
 
   color: #F8FAFC;
+}
+
+#projects .frontWithImage {
+  justify-content: flex-start;
+  padding: 18px 24px;
+}
+
+#projects .frontWithImage h2 {
+  width: 100%;
+  text-align: center;
+}
+
+#projects .cardImage {
+  position: relative;
+  flex: 0 0 80px;
+  width: 100%;
+  margin-bottom: 10px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+#projects .cardImage img {
+  object-fit: cover;
 }
 
 #projects .back {
@@ -2130,7 +2251,7 @@ a {
  
   font-family:
 
-    var(--font-space-mono, "Courier New"), monospace;
+    var(--font-space-grotesk), sans-serif;
  
   font-size: 12px;
 
@@ -2370,7 +2491,7 @@ a {
  
   font-family:
 
-    var(--font-space-mono, "Courier New"), monospace;
+    var(--font-space-grotesk), sans-serif;
  
   font-size: 11px;
 
@@ -2398,7 +2519,7 @@ a {
  
   font-family:
 
-    var(--font-space-mono, "Courier New"), monospace;
+    var(--font-space-grotesk), sans-serif;
  
   font-size: 10px;
 
@@ -2424,7 +2545,7 @@ a {
  
   font-family:
 
-    var(--font-inter, Arial), Arial, sans-serif;
+    var(--font-space-grotesk), Arial, sans-serif;
  
   font-size: clamp(38px, 4.5vw, 80px);
 
@@ -2541,7 +2662,7 @@ a {
 
 .about-next-chapter-label {
   color: var(--tan);
-  font-family: var(--font-space-mono, "Courier New"), monospace;
+  font-family: var(--font-space-grotesk), sans-serif;
   font-size: 10px;
   letter-spacing: 2px;
 }
@@ -2863,7 +2984,7 @@ a {
  
   font-family:
 
-    var(--font-space-mono, "Courier New"), monospace;
+    var(--font-space-grotesk), sans-serif;
  
   font-size: 10px;
 
@@ -2935,7 +3056,7 @@ a {
  
   font-family:
 
-    var(--font-space-mono, "Courier New"), monospace;
+    var(--font-space-grotesk), sans-serif;
  
   font-size: 9px;
 

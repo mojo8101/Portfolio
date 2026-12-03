@@ -1,0 +1,111 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="120"
+  height="70"
+  viewBox="0 0 120 70"
+>
+<defs>
+ 
+    <!-- Turquoise gradient -->
+<linearGradient
+      id="turquoise"
+      x1="0%"
+      y1="0%"
+      x2="100%"
+      y2="100%"
+>
+<stop offset="0%" stop-color="#0CE6CF" />
+<stop offset="100%" stop-color="#71F5E2" />
+</linearGradient>
+ 
+    <!-- Turquoise glow -->
+<filter
+      id="glow"
+      x="-50%"
+      y="-100%"
+      width="200%"
+      height="300%"
+>
+<feGaussianBlur stdDeviation="3" />
+</filter>
+ 
+  </defs>
+ 
+  <g transform="translate(20 14) skewX(-12)">
+ 
+    <!-- J glow -->
+<path
+      d="
+        M40 8
+        H51
+        V33
+        Q51 42 41 42
+        H9
+        Q2 42 2 35
+        V29
+        H12
+        V33
+        H37
+        Q40 33 40 30
+        Z
+      "
+      fill="#15E8D0"
+      filter="url(#glow)"
+      opacity="0.45"
+    />
+ 
+    <!-- Letter J -->
+<path
+      d="
+        M40 8
+        H51
+        V33
+        Q51 42 41 42
+        H9
+        Q2 42 2 35
+        V29
+        H12
+        V33
+        H37
+        Q40 33 40 30
+        Z
+      "
+      fill="url(#turquoise)"
+    />
+ 
+    <!-- Letter B -->
+<path
+      d="
+        M45 0
+        H75
+        Q85 0 85 10
+        V13
+        Q85 18 79 21
+        Q86 23 86 30
+        V33
+        Q86 42 76 42
+        H45
+        Z
+ 
+        M55 8
+        V17
+        H72
+        Q76 17 76 13
+        V12
+        Q76 8 72 8
+        Z
+ 
+        M55 25
+        V34
+        H73
+        Q77 34 77 30
+        V29
+        Q77 25 73 25
+        Z
+      "
+      fill="#F5FFFF"
+      fill-rule="evenodd"
+    />
+ 
+  </g>
+</svg>

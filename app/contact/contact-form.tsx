@@ -149,8 +149,20 @@ export default function ContactForm() {
         ) : (
           <>
             Send message
-            <span className="transition-transform duration-300 group-hover:translate-x-1">
-              →
+            <span className="inline-flex shrink-0 items-center text-[#F0FDFA] transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:translate-x-0.5">
+              <svg
+                aria-hidden="true"
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="m22 2-7 20-4-9-9-4 20-7Z" />
+                <path d="M22 2 11 13" />
+              </svg>
             </span>
           </>
         )}
