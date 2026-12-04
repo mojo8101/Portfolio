@@ -32,6 +32,7 @@ yarn-error.log*
 
 # Keep local and production secrets out of Git; configure production values in the hosting provider.
 .env*
+!.env.example
 
 # vercel
 .vercel

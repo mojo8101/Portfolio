@@ -6,16 +6,46 @@ export default function ContactForm() {
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
+    setErrorMessage("");
 
-    // Demo-only submission delay; this form does not send an email yet.
-    await new Promise((resolve) => setTimeout(resolve, 1200));
+    const form = event.currentTarget;
+    const formData = new FormData(form);
 
-    setLoading(false);
-    setSubmitted(true);
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.get("name"),
+          email: formData.get("email"),
+          phone: formData.get("phone"),
+          subject: formData.get("subject"),
+          message: formData.get("message"),
+        }),
+      });
+
+      if (!response.ok) {
+        setErrorMessage(
+          "Your message couldn’t be sent. Please try again later.",
+        );
+        return;
+      }
+
+      setSubmitted(true);
+      setMessage("");
+      form.reset();
+    } catch {
+      setErrorMessage(
+        "Your message couldn’t be sent. Please check your connection and try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   if (submitted) {
@@ -36,7 +66,6 @@ export default function ContactForm() {
             type="button"
             onClick={() => {
               setSubmitted(false);
-              setMessage("");
             }}
             className="mt-8 rounded-xl border border-[#1E4754] px-6 py-3 text-sm font-medium text-[#CBD5E1] transition-all duration-300 hover:border-[#2DD4BF] hover:bg-[#0D9488]/10 hover:text-[#2DD4BF]"
           >
@@ -135,6 +164,12 @@ export default function ContactForm() {
           {message.length}/1000
         </div>
       </div>
+
+      {errorMessage && (
+        <p role="alert" className="mt-4 text-sm text-red-300">
+          {errorMessage}
+        </p>
+      )}
 
       <button
         type="submit"

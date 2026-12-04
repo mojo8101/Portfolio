@@ -43,8 +43,8 @@ export default function ContactPage() {
               icon="✉"
               title="Email"
               description="Drop me a line anytime."
-              value="Example@gmail.com"
-              href="mailto:Example@gmail.com"
+              value="jbdigitalsolutions1@gmail.com"
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=jbdigitalsolutions1@gmail.com"
             />
             <ContactCard
               icon="⌖"
@@ -108,6 +108,9 @@ function ContactCard({
           {href ? (
             <a
               href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open ${title}: ${value}`}
               className="mt-3 inline-block break-words text-sm font-medium text-[#2DD4BF] hover:underline focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2DD4BF]"
             >
               {value}
