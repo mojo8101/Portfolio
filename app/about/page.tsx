@@ -7,20 +7,43 @@ import DeveloperJourney from "./DeveloperJourney";
 import FinalConnection from "./FinalConnection";
 
 // ==========================================
-// ABOUT ME PAGE
+// DIGITAL NEXUS — ABOUT PAGE
 //
-// Combines all completed development phases.
+// This server component combines all seven
+// completed development phases.
+//
+// Interactive components manage their own
+// client-side functionality independently.
 // ==========================================
 
 export default function AboutPage() {
   return (
-    <main className="relative isolate min-h-screen overflow-hidden bg-[#020617] text-white">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="relative isolate min-h-screen overflow-hidden bg-[#020617] text-white"
+    >
 
-      {/* PHASE 01 — Digital Nexus Background */}
+      {/* ==================================
+          PHASE 01 — DIGITAL NEXUS BACKGROUND
 
-      <AboutBackground />
+          Decorative background effects.
 
-      {/* Keeps content above the background. */}
+          Hidden from assistive technology
+          because the background does not
+          contain meaningful content.
+      ================================== */}
+
+      <div aria-hidden="true">
+        <AboutBackground />
+      </div>
+
+      {/* ==================================
+          CONTENT LAYER
+
+          Keeps all interactive content
+          above the decorative background.
+      ================================== */}
 
       <div className="relative z-10">
 

@@ -1,7 +1,8 @@
 /* ==========================================
-   PHASE 05 — EXPERIMENTAL ZONE
+   PHASE 08.6 — EXPERIMENTAL ZONE
 
-   Matches the existing Digital Nexus theme.
+   Optimized for performance while preserving
+   the original Digital Nexus design.
    ========================================== */
 
 .section {
@@ -42,7 +43,9 @@
 .eyebrow > span {
   width: 32px;
   height: 1px;
+
   background: #2dd4bf;
+
   box-shadow: 0 0 12px #2dd4bf66;
 }
 
@@ -92,12 +95,16 @@
   padding: 18px 0;
 
   border-bottom: 1px solid #2dd4bf20;
+
   margin-bottom: 24px;
 
   font-family: monospace;
   font-size: 10px;
   letter-spacing: 1.4px;
-  color: #64748b;
+
+  /* Improved text contrast. */
+
+  color: #94a3b8;
 }
 
 .galleryStatus {
@@ -116,6 +123,7 @@
   height: 7px;
 
   border-radius: 50%;
+
   background: #2dd4bf;
 
   box-shadow: 0 0 12px #2dd4bf;
@@ -127,7 +135,10 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
   gap: 24px;
 }
 
@@ -147,7 +158,9 @@
     rgba(7, 16, 29, 0.96)
   );
 
-  border: 1px solid rgba(45, 212, 191, 0.17);
+  border: 1px solid
+    rgba(45, 212, 191, 0.17);
+
   border-radius: 20px;
 
   overflow: hidden;
@@ -157,9 +170,13 @@
     box-shadow 250ms ease;
 }
 
-@media (hover: hover) {
+/* Hover effects are limited to devices
+   with a traditional mouse or trackpad. */
+
+@media (hover: hover) and (pointer: fine) {
   .card:hover {
-    border-color: rgba(45, 212, 191, 0.45);
+    border-color:
+      rgba(45, 212, 191, 0.45);
 
     box-shadow:
       0 0 30px rgba(45, 212, 191, 0.06);
@@ -177,6 +194,7 @@
   font-family: monospace;
   font-size: 10px;
   letter-spacing: 1px;
+
   color: #94a3b8;
 }
 
@@ -186,6 +204,7 @@
   gap: 7px;
 
   font-size: 9px;
+
   color: #5eead4;
 }
 
@@ -196,13 +215,13 @@
 
 /* ==========================================
    INTERACTIVE EXPERIMENT STAGE
-
-   Reusable grid background for every module.
    ========================================== */
 
 .stage {
   position: relative;
+
   height: 240px;
+
   margin: 0 14px;
 
   overflow: hidden;
@@ -248,6 +267,7 @@
 
 .category {
   color: #2dd4bf;
+
   font-family: monospace;
   font-size: 9px;
   letter-spacing: 1.5px;
@@ -257,6 +277,7 @@
   margin: 12px 0;
 
   color: #f1f5f9;
+
   font-size: 23px;
   font-weight: 650;
   letter-spacing: -0.6px;
@@ -266,6 +287,7 @@
   margin: 0 0 22px;
 
   color: #94a3b8;
+
   font-size: 13px;
   line-height: 1.8;
 }
@@ -286,6 +308,7 @@
 
 .codeIcon {
   color: #2dd4bf;
+
   font-family: monospace;
   font-size: 14px;
 }
@@ -308,10 +331,12 @@
   padding: 9px 13px;
 
   background: #0b1e2a;
+
   border: 1px solid #2dd4bf25;
   border-radius: 7px;
 
   color: #a5c6ce;
+
   font-family: inherit;
   font-size: 11px;
 
@@ -323,12 +348,34 @@
     color 200ms ease;
 }
 
-.controlButton:hover,
-.smallButton:hover,
+/* Selected buttons remain highlighted
+   on desktop and mobile devices. */
+
 .selected {
   color: #99f6e4;
+
   background: #2dd4bf15;
   border-color: #2dd4bf80;
+}
+
+/* Prevent sticky hover states on mobile. */
+
+@media (hover: hover) and (pointer: fine) {
+  .controlButton:hover,
+  .smallButton:hover {
+    color: #99f6e4;
+
+    background: #2dd4bf15;
+    border-color: #2dd4bf80;
+  }
+}
+
+/* Disabled controls for reduced-motion
+   accessibility preferences. */
+
+.smallButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .section button:focus-visible {
@@ -338,13 +385,15 @@
 
 .stageHint {
   position: absolute;
+
   bottom: 15px;
 
   width: 100%;
 
   text-align: center;
 
-  color: #64748b;
+  color: #94a3b8;
+
   font-family: monospace;
   font-size: 9px;
   letter-spacing: 1px;
@@ -398,12 +447,13 @@
 /* ==========================================
    MAGNETIC BUTTON
 
-   JavaScript now handles movement smoothing.
-   CSS only animates visual styling.
+   Preserve the smooth JavaScript movement
+   from our previous optimization.
    ========================================== */
 
 .magneticButton {
   position: relative;
+
   z-index: 2;
 
   min-height: 44px;
@@ -424,14 +474,12 @@
 
   cursor: pointer;
 
-  /* Starting position */
   transform: translate3d(0, 0, 0);
 
-  /* Helps optimize transform animations */
-  will-change: transform;
+  /* Do not transition transform.
 
-  /* Do NOT transition transform here.
-     JavaScript already handles that movement. */
+     JavaScript already handles smooth
+     movement through requestAnimationFrame. */
 
   transition:
     background 250ms ease,
@@ -440,12 +488,11 @@
     color 250ms ease;
 }
 
-/* ==========================================
-   ACTIVE MAGNETIC FIELD
-   ========================================== */
+/* Active magnetic field appearance. */
 
 .magneticButton[aria-pressed="true"] {
   background: #2dd4bf;
+
   color: #042f2e;
 
   box-shadow:
@@ -453,11 +500,14 @@
     0 0 45px #2dd4bf33;
 }
 
-/* ==========================================
-   DESKTOP HOVER EFFECT
-   ========================================== */
+/* Only request transform optimization
+   while the desktop pointer is interacting. */
 
 @media (hover: hover) and (pointer: fine) {
+  .magneticArea:hover .magneticButton {
+    will-change: transform;
+  }
+
   .magneticButton:hover {
     border-color: #99f6e4;
 
@@ -468,22 +518,12 @@
 }
 
 /* ==========================================
-   MOBILE OPTIMIZATION
-   ========================================== */
-
-@media (pointer: coarse) {
-  .magneticButton {
-    will-change: auto;
-  }
-}
-
-
-/* ==========================================
    EXPERIMENT 02 — PARTICLE ENGINE
    ========================================== */
 
 .particleArea {
   position: relative;
+
   width: 100%;
   height: 100%;
 }
@@ -494,12 +534,15 @@
   width: 100%;
   height: 100%;
 
-  /* Preserve natural mobile scrolling. */
+  /* Allows vertical page scrolling while
+     interacting with the canvas on mobile. */
+
   touch-action: pan-y;
 }
 
 .particleArea .smallButton {
   position: absolute;
+
   bottom: 12px;
   right: 12px;
 
@@ -511,6 +554,11 @@
    ========================================== */
 
 .typographyArea {
+  /* Animation remains paused until the
+     visibility observer detects the stage. */
+
+  --experiment-animation-state: paused;
+
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -538,16 +586,35 @@
   display: inline-block;
 }
 
+/* ==========================================
+   TYPOGRAPHY ANIMATIONS
+
+   Each animation inherits its playback
+   state from the visibility observer.
+   ========================================== */
+
 .wave span {
-  animation: textWave 1.6s ease-in-out infinite;
+  animation:
+    textWave 1.6s ease-in-out infinite;
+
+  animation-play-state:
+    var(--experiment-animation-state);
 }
 
 .pulse span {
-  animation: textPulse 1.8s ease-in-out infinite;
+  animation:
+    textPulse 1.8s ease-in-out infinite;
+
+  animation-play-state:
+    var(--experiment-animation-state);
 }
 
 .glitch span {
-  animation: textGlitch 2.5s linear infinite;
+  animation:
+    textGlitch 2.5s linear infinite;
+
+  animation-play-state:
+    var(--experiment-animation-state);
 }
 
 @keyframes textWave {
@@ -565,11 +632,13 @@
   0%,
   100% {
     opacity: 0.65;
+
     transform: scale(1);
   }
 
   50% {
     opacity: 1;
+
     transform: scale(1.08);
   }
 }
@@ -583,11 +652,13 @@
 
   90% {
     transform: translate(3px, -2px);
+
     text-shadow: -3px 0 #38bdf8;
   }
 
   95% {
     transform: translate(-3px, 2px);
+
     text-shadow: 3px 0 #a78bfa;
   }
 }
@@ -605,6 +676,7 @@
 
   width: 100%;
   height: 100%;
+
   padding: 14px;
 }
 
@@ -637,11 +709,15 @@
 
   box-shadow: 0 0 22px #2dd4bf66;
 
-  will-change: transform;
+  /* JavaScript enables will-change only
+     while the ball is actively moving. */
+
+  will-change: auto;
 }
 
 .gravityFloor {
   position: absolute;
+
   bottom: 0;
 
   width: 85%;
@@ -690,12 +766,17 @@
 
   transform-style: preserve-3d;
 
-  transition: transform 650ms
+  /* Only animates when the rotation
+     changes through a button press. */
+
+  transition:
+    transform 650ms
     cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cubeFace {
   position: absolute;
+
   inset: 0;
 
   display: grid;
@@ -706,37 +787,51 @@
   background: #0e749040;
 
   color: #99f6e4;
+
   font-family: monospace;
   font-size: 16px;
 
-  box-shadow: inset 0 0 20px #2dd4bf15;
+  box-shadow:
+    inset 0 0 20px #2dd4bf15;
 }
 
-/* Each face is positioned 39px from
-   the center of the 78px cube. */
+/* Preserve the transparent cube design.
+
+   Each face is positioned 39px away
+   from the center of the 78px cube. */
 
 .front {
   transform: translateZ(39px);
 }
 
 .back {
-  transform: rotateY(180deg) translateZ(39px);
+  transform:
+    rotateY(180deg)
+    translateZ(39px);
 }
 
 .left {
-  transform: rotateY(-90deg) translateZ(39px);
+  transform:
+    rotateY(-90deg)
+    translateZ(39px);
 }
 
 .right {
-  transform: rotateY(90deg) translateZ(39px);
+  transform:
+    rotateY(90deg)
+    translateZ(39px);
 }
 
 .top {
-  transform: rotateX(90deg) translateZ(39px);
+  transform:
+    rotateX(90deg)
+    translateZ(39px);
 }
 
 .bottom {
-  transform: rotateX(-90deg) translateZ(39px);
+  transform:
+    rotateX(-90deg)
+    translateZ(39px);
 }
 
 /* ==========================================
@@ -773,14 +868,20 @@
     0 0 35px #2dd4bf22,
     inset 0 0 20px #2dd4bf15;
 
+  /* Height never changes between the
+     existing shapes, so it does not
+     require a transition. */
+
   transition:
-    width 600ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 600ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    width 600ms
+      cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 600ms
+      cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .morphObject span {
   color: #99f6e4;
+
   font-family: monospace;
   font-size: 25px;
 }
@@ -795,6 +896,7 @@
 
 .pill {
   width: 160px;
+
   border-radius: 999px;
 }
 
@@ -814,7 +916,8 @@
 
   border-top: 1px solid #2dd4bf20;
 
-  color: #64748b;
+  color: #94a3b8;
+
   font-family: monospace;
   font-size: 10px;
   letter-spacing: 1.2px;
@@ -837,7 +940,8 @@
 
 @media (max-width: 1050px) {
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
   }
 
   .section {
@@ -848,8 +952,8 @@
 /* ==========================================
    MOBILE RESPONSIVENESS
 
-   Single-column gallery with touch-friendly
-   controls and comfortable spacing.
+   Single-column layout with comfortable
+   spacing and larger touch targets.
    ========================================== */
 
 @media (max-width: 640px) {
@@ -858,7 +962,9 @@
   }
 
   .grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns:
+      minmax(0, 1fr);
+
     gap: 20px;
   }
 
@@ -878,7 +984,8 @@
   }
 
   .sectionHeader h2 {
-    font-size: clamp(32px, 9vw, 46px);
+    font-size:
+      clamp(32px, 9vw, 46px);
   }
 
   .sectionHeader p {
@@ -888,6 +995,7 @@
 
   .galleryHeader {
     justify-content: center;
+
     text-align: center;
 
     font-size: 9px;
@@ -911,14 +1019,34 @@
     align-items: center;
 
     text-align: center;
+
     font-size: 9px;
   }
 }
 
 /* ==========================================
-   ACCESSIBILITY
+   TOUCHSCREEN OPTIMIZATION
+   ========================================== */
 
-   Respects users who prefer reduced motion.
+@media (pointer: coarse) {
+  .magneticButton {
+    will-change: auto;
+  }
+
+  .controlButton,
+  .smallButton {
+    min-height: 44px;
+  }
+}
+
+/* ==========================================
+   REDUCED-MOTION ACCESSIBILITY
+
+   Removes CSS animations and transitions
+   for visitors who prefer reduced motion.
+
+   JavaScript independently stops canvas,
+   magnetic, and gravity animations.
    ========================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -927,5 +1055,10 @@
   .section *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  .magneticButton,
+  .gravityBall {
+    will-change: auto !important;
   }
 }

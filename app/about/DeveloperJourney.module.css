@@ -1,11 +1,17 @@
 /* ==========================================
-   PHASE 06 — DEVELOPER JOURNEY
+   PHASE 08.7 — DEVELOPER JOURNEY
 
-   Visual theme:
+   Digital Nexus visual theme:
    - Dark glass interfaces
    - Teal illumination
    - Cyan gradients
    - Futuristic timeline
+
+   Performance improvements:
+   - Stable chapter layout
+   - Transform-based progress animation
+   - Off-screen animation management
+   - Improved accessibility
    ========================================== */
 
 
@@ -14,9 +20,16 @@
    ========================================== */
 
 .section {
+  /* Decorative animations remain paused
+     until the visibility observer starts them. */
+
+  --journey-animation-state: paused;
+
   position: relative;
   width: 100%;
+
   padding: 120px 24px;
+
   scroll-margin-top: 110px;
 
   color: #f8fafc;
@@ -25,7 +38,34 @@
 .container {
   width: 100%;
   max-width: 1400px;
+
   margin-inline: auto;
+}
+
+
+/* ==========================================
+   SCREEN READER UTILITY
+
+   Visually hides an element while keeping
+   it accessible to assistive technology.
+   ========================================== */
+
+.screenReaderOnly {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  padding: 0;
+  margin: -1px;
+
+  overflow: hidden;
+
+  clip-path: inset(50%);
+
+  white-space: nowrap;
+
+  border: 0;
 }
 
 
@@ -57,6 +97,7 @@
   height: 1px;
 
   background: #2dd4bf;
+
   box-shadow: 0 0 12px #2dd4bf;
 }
 
@@ -79,6 +120,7 @@
 
   background-clip: text;
   -webkit-background-clip: text;
+
   color: transparent;
 }
 
@@ -148,6 +190,7 @@
 
   width: 7px;
   height: 7px;
+
   flex-shrink: 0;
 
   border-radius: 50%;
@@ -157,10 +200,17 @@
   box-shadow: 0 0 12px #2dd4bf;
 
   animation: statusPulse 3s ease-in-out infinite;
+
+  /* Automatically pause when off-screen. */
+
+  animation-play-state:
+    var(--journey-animation-state);
 }
 
 .panelId {
-  color: #64748b;
+  /* Improved secondary text contrast. */
+
+  color: #94a3b8;
 }
 
 @keyframes statusPulse {
@@ -196,6 +246,8 @@
   display: flex;
   flex-direction: column;
 
+  min-width: 0;
+
   padding: 34px 26px;
 
   border-right: 1px solid rgba(45, 212, 191, 0.12);
@@ -206,7 +258,7 @@
 .timelineHeading {
   margin-bottom: 34px;
 
-  color: #64748b;
+  color: #94a3b8;
 
   font-family: monospace;
   font-size: 10px;
@@ -257,6 +309,7 @@
   gap: 16px;
 
   width: 100%;
+  min-width: 0;
   min-height: 86px;
 
   padding: 16px 12px;
@@ -267,6 +320,7 @@
   background: transparent;
 
   color: #94a3b8;
+
   text-align: left;
 
   cursor: pointer;
@@ -275,10 +329,6 @@
     background 250ms ease,
     border-color 250ms ease,
     color 250ms ease;
-}
-
-.chapterButton:hover {
-  background: rgba(45, 212, 191, 0.04);
 }
 
 .timelineNode {
@@ -325,7 +375,7 @@
 }
 
 .chapterNumber {
-  color: #64748b;
+  color: #94a3b8;
 
   font-family: monospace;
   font-size: 9px;
@@ -335,6 +385,8 @@
 .chapterName {
   font-size: 16px;
   font-weight: 600;
+
+  overflow-wrap: anywhere;
 }
 
 .chapterArrow {
@@ -391,7 +443,7 @@
 }
 
 
-/* Previously visited chapters */
+/* Chapters preceding the current chapter */
 
 .completedChapter .timelineNode {
   border-color: #2dd4bf80;
@@ -402,7 +454,9 @@
 }
 
 
-/* Timeline footer */
+/* ==========================================
+   TIMELINE FOOTER
+   ========================================== */
 
 .timelineFooter {
   display: flex;
@@ -412,7 +466,7 @@
   margin-top: auto;
   padding-top: 40px;
 
-  color: #64748b;
+  color: #94a3b8;
 
   font-family: monospace;
   font-size: 9px;
@@ -433,27 +487,76 @@
   padding: 42px;
 }
 
-.chapterContent {
-  position: relative;
+
+/* ==========================================
+   STABLE CHAPTER STACK
+
+   All four chapters occupy the same
+   CSS grid cell.
+
+   The tallest chapter determines the
+   height of the entire content area.
+
+   No JavaScript height measurements
+   or hardcoded minimum heights required.
+   ========================================== */
+
+.chapterStack {
+  display: grid;
 
   flex: 1;
 
   min-width: 0;
 
-  animation: chapterReveal 400ms ease both;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.chapterContent {
+  position: relative;
+
+  /* Every chapter occupies the same cell. */
+
+  grid-area: 1 / 1;
+
+  min-width: 0;
+
+  /* Invisible chapters still contribute
+     to the overall layout dimensions. */
+
+  visibility: hidden;
+
+  pointer-events: none;
 }
 
 
-/* Smooth entrance for newly selected content */
+/* Only the selected chapter is visible. */
+
+.visibleChapter {
+  visibility: visible;
+
+  pointer-events: auto;
+
+  animation: chapterReveal 350ms ease both;
+}
+
+
+/* ==========================================
+   CHAPTER ENTRANCE ANIMATION
+
+   Uses opacity and transform instead
+   of animating layout properties.
+   ========================================== */
 
 @keyframes chapterReveal {
   from {
     opacity: 0;
-    transform: translateY(10px);
+
+    transform: translateY(8px);
   }
 
   to {
     opacity: 1;
+
     transform: translateY(0);
   }
 }
@@ -587,6 +690,8 @@
   align-items: center;
   gap: 9px;
 
+  max-width: 100%;
+
   padding: 10px 14px;
 
   border: 1px solid rgba(45, 212, 191, 0.12);
@@ -633,6 +738,8 @@
 }
 
 .quoteMark {
+  flex-shrink: 0;
+
   color: #2dd4bf;
 
   font-family: Georgia, serif;
@@ -702,19 +809,14 @@
     border-color 200ms ease;
 }
 
-.navigation button:hover:not(:disabled) {
-  border-color: #2dd4bf;
-
-  background: rgba(45, 212, 191, 0.12);
-}
-
 .navigation button:disabled {
-  opacity: 0.3;
+  opacity: 0.4;
+
   cursor: not-allowed;
 }
 
 .chapterCounter {
-  color: #64748b;
+  color: #94a3b8;
 
   font-family: monospace;
   font-size: 11px;
@@ -741,7 +843,7 @@
 }
 
 .progressSection > span {
-  color: #64748b;
+  color: #94a3b8;
 
   font-family: monospace;
   font-size: 10px;
@@ -763,7 +865,21 @@
   background: rgba(148, 163, 184, 0.12);
 }
 
+
+/* ==========================================
+   OPTIMIZED PROGRESS FILL
+
+   The element remains 100% wide.
+
+   JavaScript changes scaleX to visually
+   represent the current progress.
+
+   This avoids animating the actual width
+   and repeatedly changing the layout.
+   ========================================== */
+
 .progressFill {
+  width: 100%;
   height: 100%;
 
   border-radius: inherit;
@@ -777,12 +893,13 @@
 
   box-shadow: 0 0 15px #2dd4bf66;
 
-  transition: width 500ms cubic-bezier(
-    0.22,
-    1,
-    0.36,
-    1
-  );
+  /* Progress expands from left to right. */
+
+  transform-origin: left center;
+
+  transition:
+    transform 500ms
+    cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .progressSection strong {
@@ -803,7 +920,8 @@
 .valuesGrid {
   display: grid;
 
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
 
   gap: 20px;
 
@@ -857,7 +975,7 @@
 }
 
 .valueNumber {
-  color: #64748b;
+  color: #94a3b8;
 
   font-family: monospace;
   font-size: 9px;
@@ -881,16 +999,33 @@
 }
 
 
-/* Only apply hover movement on devices
-   that actually support mouse hovering. */
+/* ==========================================
+   DESKTOP HOVER EFFECTS
+
+   Only apply hover effects to devices
+   that support traditional hovering.
+
+   Prevents sticky hover states on mobile.
+   ========================================== */
 
 @media (hover: hover) and (pointer: fine) {
+  .chapterButton:not(.activeChapter):hover {
+    background: rgba(45, 212, 191, 0.04);
+  }
+
+  .navigation button:hover:not(:disabled) {
+    border-color: #2dd4bf;
+
+    background: rgba(45, 212, 191, 0.12);
+  }
+
   .valueCard:hover {
     transform: translateY(-5px);
 
     border-color: rgba(45, 212, 191, 0.35);
 
-    box-shadow: 0 10px 30px rgba(45, 212, 191, 0.06);
+    box-shadow:
+      0 10px 30px rgba(45, 212, 191, 0.06);
   }
 }
 
@@ -902,6 +1037,7 @@
 .chapterButton:focus-visible,
 .navigation button:focus-visible {
   outline: 2px solid #5eead4;
+
   outline-offset: 4px;
 }
 
@@ -938,15 +1074,16 @@
 /* ==========================================
    MOBILE RESPONSIVENESS
 
-   Converts the vertical timeline into a
-   compact two-column chapter selector.
+   Converts the vertical timeline into
+   a two-column chapter selector.
 
-   The inspector moves underneath.
+   The chapter inspector moves underneath.
    ========================================== */
 
 @media (max-width: 768px) {
   .section {
     padding: 80px 18px;
+
     scroll-margin-top: 100px;
   }
 
@@ -965,6 +1102,7 @@
 
   .heading h2 {
     font-size: clamp(32px, 8vw, 46px);
+
     letter-spacing: -1.5px;
   }
 
@@ -994,7 +1132,9 @@
     padding: 22px 16px;
 
     border-right: none;
-    border-bottom: 1px solid rgba(45, 212, 191, 0.12);
+
+    border-bottom:
+      1px solid rgba(45, 212, 191, 0.12);
   }
 
   .timelineHeading {
@@ -1004,7 +1144,8 @@
   .chapterList {
     display: grid;
 
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
 
     gap: 10px;
   }
@@ -1033,7 +1174,7 @@
   }
 
   .chapterNumber {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.5px;
   }
 
@@ -1060,6 +1201,7 @@
 
   .chapterMeta {
     gap: 10px;
+
     margin-bottom: 22px;
 
     font-size: 9px;
@@ -1099,6 +1241,7 @@
 
   .navigation button {
     gap: 7px;
+
     padding: 10px 12px;
 
     font-size: 11px;
@@ -1106,11 +1249,12 @@
 
   .progressSection {
     gap: 12px;
+
     padding: 20px 16px;
   }
 
   .progressSection > span {
-    font-size: 8px;
+    font-size: 9px;
   }
 
   .valuesGrid {
@@ -1144,6 +1288,7 @@
 
   .chapterButton {
     gap: 8px;
+
     padding-inline: 8px;
   }
 
@@ -1152,7 +1297,7 @@
   }
 
   .chapterNumber {
-    font-size: 7px;
+    font-size: 8px;
   }
 
   .navigation {
@@ -1183,6 +1328,11 @@
 
 /* ==========================================
    REDUCED MOTION ACCESSIBILITY
+
+   Removes nonessential animations for
+   visitors who prefer reduced motion.
+
+   All chapter navigation remains functional.
    ========================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1190,6 +1340,7 @@
   .section *::before,
   .section *::after {
     animation: none !important;
+
     transition: none !important;
   }
 

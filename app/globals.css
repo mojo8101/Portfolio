@@ -3468,3 +3468,235 @@ a {
 
 }
  
+/* ==========================================
+
+   GLOBAL ACCESSIBILITY SYSTEM
+
+   Phase 08.9 — Production Readiness
+
+   Provides shared accessibility improvements
+   throughout the entire portfolio.
+
+========================================== */
+
+
+/* ==========================================
+   ACCESSIBILITY CONFIGURATION
+========================================== */
+
+:root {
+  /* Consistent keyboard focus appearance. */
+
+  --focus-color: #2dd4bf;
+  --focus-width: 2px;
+  --focus-offset: 4px;
+
+  /* Space reserved for the floating navbar.
+     Adjust if the navbar covers focused content. */
+
+  --navigation-offset: 100px;
+}
+
+
+/* ==========================================
+   SKIP NAVIGATION LINK
+
+   Hidden above the viewport during normal
+   browsing.
+
+   Appears when reached using the keyboard.
+========================================== */
+
+.skip-link {
+  position: fixed;
+
+  top: 12px;
+  left: 12px;
+
+  z-index: 99999;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 44px;
+
+  max-width: calc(100vw - 24px);
+
+  padding: 12px 20px;
+
+  border: 2px solid var(--focus-color);
+  border-radius: 10px;
+
+  background: #020617;
+  color: #f8fafc;
+
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  box-shadow:
+    0 0 20px rgba(45, 212, 191, 0.25),
+    0 10px 30px rgba(0, 0, 0, 0.4);
+
+  /* Move outside the visible screen. */
+
+  transform: translateY(calc(-100% - 24px));
+
+  transition: transform 180ms ease;
+}
+
+
+/* Reveal the link during keyboard navigation. */
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+
+/* ==========================================
+   GLOBAL KEYBOARD FOCUS
+
+   Provides a visible indicator when users
+   navigate using the Tab key.
+
+   Existing component-specific focus styles
+   can continue to override these defaults.
+========================================== */
+
+:where(
+  a[href],
+  button,
+  input,
+  textarea,
+  select,
+  summary,
+  [tabindex]:not([tabindex="-1"])
+):focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+
+  outline-offset: var(--focus-offset);
+}
+
+
+/* The main landmark is a navigation destination,
+   rather than an interactive control. */
+
+#main-content:focus {
+  outline: none;
+}
+
+
+/* ==========================================
+   SCROLL POSITIONING
+
+   Helps prevent focused elements and anchor
+   destinations from sitting underneath
+   the floating navigation bar.
+========================================== */
+
+html {
+  scroll-padding-top: var(--navigation-offset);
+}
+
+
+/* ==========================================
+   REDUCED MOTION SUPPORT
+
+   Respects the user's operating system
+   accessibility preferences.
+
+   Individual interactive components already
+   manage their own animation lifecycles.
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  /* Disable animated page scrolling. */
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  /* Display the skip link immediately. */
+
+  .skip-link {
+    transition: none;
+  }
+
+  /* Disable decorative homepage animations. */
+
+  .hero-content,
+  .hero-visual {
+    animation: none;
+  }
+
+  .scroll-dot,
+  .project-scroll-indicator span {
+    animation: none;
+  }
+
+  /* Disable animated cursor-fill transitions. */
+
+  .cursor-fill-button::before {
+    transition: none;
+  }
+
+}
+
+
+/* ==========================================
+   MOBILE ACCESSIBILITY
+========================================== */
+
+@media (max-width: 640px) {
+
+  :root {
+    --navigation-offset: 90px;
+  }
+
+  .skip-link {
+    top: 8px;
+    left: 8px;
+
+    max-width: calc(100vw - 16px);
+
+    padding: 12px 16px;
+
+    font-size: 13px;
+  }
+
+}
+
+/* ==========================================
+   HIGH CONTRAST SYSTEM SUPPORT
+
+   Uses operating system colors when
+   Windows High Contrast or another
+   forced-color mode is enabled.
+========================================== */
+
+@media (forced-colors: active) {
+
+  :where(
+    a[href],
+    button,
+    input,
+    textarea,
+    select,
+    summary,
+    [tabindex]:not([tabindex="-1"])
+  ):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 4px;
+  }
+
+  .skip-link {
+    background: Canvas;
+    color: CanvasText;
+    border-color: Highlight;
+    box-shadow: none;
+  }
+
+}
+

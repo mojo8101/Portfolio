@@ -2,6 +2,8 @@
 
 import {
   useState,
+  useEffect,
+  useRef,
   type CSSProperties,
 } from "react";
 
@@ -36,7 +38,8 @@ import styles from "./TechOrbit.module.css";
 
 // ==========================================
 // TYPESCRIPT TYPES
-// Defines the structure of each technology.
+// Defines the structure of each technology
+// and orbital system.
 // ==========================================
 
 type Technology = {
@@ -60,8 +63,8 @@ type Orbit = {
 
 // ==========================================
 // TECHNOLOGY DATA
-// Customize these descriptions to reflect
-// your actual experience and learning goals.
+// Stored outside the component so React
+// does not recreate this data on every render.
 // ==========================================
 
 const orbits: Orbit[] = [
@@ -269,45 +272,190 @@ const orbits: Orbit[] = [
   },
 ];
 
-// Combine every technology into one array.
-// This is useful for counting and mobile navigation.
+// ==========================================
+// COMBINED TECHNOLOGY DATA
+// Used by the quick selector and statistics.
+// ==========================================
 
 const allTechnologies = orbits.flatMap(
   (orbit) => orbit.technologies,
 );
+
+// Default technology displayed on page load.
+
+const defaultTechnology =
+  orbits[1].technologies[0];
 
 // ==========================================
 // MAIN TECHNOLOGY ECOSYSTEM COMPONENT
 // ==========================================
 
 export default function TechOrbit() {
-  // Next.js is selected when the section first loads.
+  // Reference to the animated orbital area.
+
+  const universeRef =
+    useRef<HTMLDivElement>(null);
+
+  // Currently selected technology.
 
   const [selected, setSelected] =
-    useState<Technology>(orbits[1].technologies[0]);
+    useState<Technology>(defaultTechnology);
 
-  // Controls whether orbital animations are paused.
+  // Manual pause and resume control.
 
   const [paused, setPaused] = useState(false);
 
-  // Temporarily pauses movement during interaction.
+  // Separate mouse and keyboard interaction.
+  // This prevents one interaction from
+  // accidentally overriding the other.
 
   const [hovered, setHovered] = useState(false);
 
-  // Controls animation speed.
+  const [focused, setFocused] = useState(false);
+
+  // Determines whether the orbital system
+  // is currently visible on the screen.
+
+  const [visible, setVisible] = useState(false);
+
+  // Determines whether the browser tab is active.
+
+  const [tabVisible, setTabVisible] =
+    useState(true);
+
+  // Accessibility preference.
+
+  const [reducedMotion, setReducedMotion] =
+    useState(false);
+
+  // Orbital animation speed.
 
   const [speed, setSpeed] = useState(1);
 
-  // Changing this value recreates the orbital elements,
-  // returning them to their original starting positions.
+  // Changing this key restarts the orbital
+  // animations from their original positions.
 
   const [resetKey, setResetKey] = useState(0);
 
-  // Pause if manually stopped or being interacted with.
+  // ==========================================
+  // PERFORMANCE OPTIMIZATION
+  // VISIBILITY AND ACCESSIBILITY MONITORING
+  // ==========================================
 
-  const isPaused = paused || hovered;
+  useEffect(() => {
+    const element = universeRef.current;
 
-  // The selected technology's icon component.
+    if (!element) return;
+
+    // Detect whether the visitor prefers
+    // reduced animations.
+
+    const motionQuery = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+
+    function updateMotion() {
+      setReducedMotion(motionQuery.matches);
+    }
+
+    // Detect whether the browser tab
+    // is currently visible.
+
+    function updateTabVisibility() {
+      setTabVisible(!document.hidden);
+    }
+
+    // Set the initial browser preferences.
+
+    updateMotion();
+    updateTabVisibility();
+
+    // Listen for changes to those preferences.
+
+    motionQuery.addEventListener(
+      "change",
+      updateMotion,
+    );
+
+    document.addEventListener(
+      "visibilitychange",
+      updateTabVisibility,
+    );
+
+    // ======================================
+    // INTERSECTION OBSERVER
+    //
+    // Automatically detects whether the
+    // orbital visualization is on-screen.
+    //
+    // This avoids running animations while
+    // visitors explore other sections.
+    // ======================================
+
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              setVisible(entry.isIntersecting);
+            },
+            {
+              threshold: 0,
+            },
+          )
+        : null;
+
+    if (observer) {
+      observer.observe(element);
+    } else {
+      // Fallback for unsupported browsers.
+
+      setVisible(true);
+    }
+
+    // ======================================
+    // CLEANUP
+    //
+    // Removes observers and event listeners
+    // when navigating away from the page.
+    // ======================================
+
+    return () => {
+      observer?.disconnect();
+
+      motionQuery.removeEventListener(
+        "change",
+        updateMotion,
+      );
+
+      document.removeEventListener(
+        "visibilitychange",
+        updateTabVisibility,
+      );
+    };
+  }, []);
+
+  // ==========================================
+  // CENTRAL ANIMATION STATE
+  //
+  // Every continuous orbital animation uses
+  // this combined pause state.
+  // ==========================================
+
+  const isPaused =
+    paused ||
+    hovered ||
+    focused ||
+    !visible ||
+    !tabVisible ||
+    reducedMotion;
+
+  // Pass the animation state to CSS.
+
+  const animationState = isPaused
+    ? "paused"
+    : "running";
+
+  // The selected technology's icon.
 
   const SelectedIcon = selected.icon;
 
@@ -315,11 +463,13 @@ export default function TechOrbit() {
   // TECHNOLOGY SELECTION
   // ==========================================
 
-  function selectTechnology(technology: Technology) {
+  function selectTechnology(
+    technology: Technology,
+  ) {
     setSelected(technology);
 
-    // Pause the system so the visitor can read
-    // information without the selected node moving.
+    // Pause the orbital system so visitors
+    // can comfortably read the information.
 
     setPaused(true);
   }
@@ -330,8 +480,14 @@ export default function TechOrbit() {
 
   function resetSystem() {
     setSpeed(1);
+
     setPaused(false);
-    setSelected(orbits[1].technologies[0]);
+
+    setSelected(defaultTechnology);
+
+    // Recreate the orbital rings to restart
+    // their CSS animations.
+
     setResetKey((previous) => previous + 1);
   }
 
@@ -351,7 +507,10 @@ export default function TechOrbit() {
 
           <div className={styles.sectionLabel}>
 
-            <span className={styles.labelLine} />
+            <span
+              className={styles.labelLine}
+              aria-hidden="true"
+            />
 
             02 / TECHNOLOGY ECOSYSTEM
 
@@ -361,19 +520,14 @@ export default function TechOrbit() {
             id="ecosystem-heading"
             className={styles.heading}
           >
-
             My Digital{" "}
-
             <span>Universe.</span>
-
           </h2>
 
           <p className={styles.description}>
-
             An evolving ecosystem of technologies,
             frameworks, and tools that power my
             development journey.
-
           </p>
 
         </header>
@@ -402,9 +556,12 @@ export default function TechOrbit() {
 
               </div>
 
+              {/* Displays the current system state */}
+
               <div className={styles.systemStatus}>
 
                 <span
+                  aria-hidden="true"
                   className={
                     isPaused
                       ? styles.pausedDot
@@ -412,7 +569,11 @@ export default function TechOrbit() {
                   }
                 />
 
-                {isPaused ? "PAUSED" : "ACTIVE"}
+                {reducedMotion
+                  ? "STATIC"
+                  : isPaused
+                    ? "PAUSED"
+                    : "ACTIVE"}
 
               </div>
 
@@ -423,33 +584,64 @@ export default function TechOrbit() {
                 ================================== */}
 
             <div
+              ref={universeRef}
               className={styles.universe}
-              onPointerEnter={(event) => {
-                // Touch devices should not trigger
-                // desktop hover behavior.
+              style={
+                {
+                  "--play-state": animationState,
+                } as CSSProperties
+              }
 
+              // Pause when a desktop mouse
+              // enters the orbital visualization.
+
+              onPointerEnter={(event) => {
                 if (event.pointerType === "mouse") {
                   setHovered(true);
                 }
               }}
-              onPointerLeave={() => setHovered(false)}
-              onFocusCapture={() => setHovered(true)}
+
+              onPointerLeave={() =>
+                setHovered(false)
+              }
+
+              onPointerCancel={() =>
+                setHovered(false)
+              }
+
+              // Pause during keyboard navigation.
+
+              onFocusCapture={() =>
+                setFocused(true)
+              }
+
               onBlurCapture={(event) => {
                 if (
                   !event.currentTarget.contains(
                     event.relatedTarget as Node | null,
                   )
                 ) {
-                  setHovered(false);
+                  setFocused(false);
                 }
               }}
             >
 
               {/* Decorative background elements */}
 
-              <div className={styles.universeGlow} />
-              <div className={styles.crosshairHorizontal} />
-              <div className={styles.crosshairVertical} />
+              <div
+                className={styles.universeGlow}
+                aria-hidden="true"
+              />
+
+              <div
+                className={styles.crosshairHorizontal}
+                aria-hidden="true"
+              />
+
+              <div
+                className={styles.crosshairVertical}
+                aria-hidden="true"
+              />
 
               {/* ==================================
                   CENTRAL JB LOGO
@@ -457,11 +649,10 @@ export default function TechOrbit() {
 
               <div className={styles.core}>
 
-                <div className={styles.coreRing} />
-
-                {/* IMPORTANT:
-                    Replace /jb-logo.svg with the actual
-                    path you used in DeveloperCard.tsx. */}
+                <div
+                  className={styles.coreRing}
+                  aria-hidden="true"
+                />
 
                 <Image
                   src="/images/logo.svg"
@@ -496,19 +687,16 @@ export default function TechOrbit() {
                         orbit.direction === "normal"
                           ? "reverse"
                           : "normal",
-
-                      "--play-state":
-                        isPaused
-                          ? "paused"
-                          : "running",
-
                     } as CSSProperties
                   }
                 >
 
                   {/* Visible orbital ring */}
 
-                  <div className={styles.orbitTrack} />
+                  <div
+                    className={styles.orbitTrack}
+                    aria-hidden="true"
+                  />
 
                   {/* Rotating container */}
 
@@ -516,11 +704,10 @@ export default function TechOrbit() {
 
                     {orbit.technologies.map(
                       (technology, index) => {
-
                         const Icon = technology.icon;
 
-                        // Distribute each technology
-                        // evenly around its orbital ring.
+                        // Distribute technologies evenly
+                        // around their orbital ring.
 
                         const angle =
                           (360 /
@@ -532,20 +719,21 @@ export default function TechOrbit() {
                           selected.id === technology.id;
 
                         return (
-
                           <div
                             key={technology.id}
                             className={styles.nodePosition}
                             style={
                               {
-                                "--angle": `${angle}deg`,
+                                "--angle":
+                                  `${angle}deg`,
+
                                 "--inverse-angle":
                                   `${-angle}deg`,
                               } as CSSProperties
                             }
                           >
 
-                            {/* Counter rotation keeps
+                            {/* Counter-rotation keeps
                                 technology icons upright. */}
 
                             <div
@@ -560,7 +748,9 @@ export default function TechOrbit() {
                                 }
                                 aria-pressed={isSelected}
                                 onClick={() =>
-                                  selectTechnology(technology)
+                                  selectTechnology(
+                                    technology,
+                                  )
                                 }
                                 className={`${styles.node} ${
                                   isSelected
@@ -586,7 +776,6 @@ export default function TechOrbit() {
                             </div>
 
                           </div>
-
                         );
                       },
                     )}
@@ -628,19 +817,26 @@ export default function TechOrbit() {
 
             <div className={styles.controls}>
 
+              {/* Pause and resume */}
+
               <button
                 type="button"
                 className={styles.controlButton}
+                disabled={reducedMotion}
                 onClick={() =>
                   setPaused((previous) => !previous)
                 }
               >
 
-                {paused ? <FiPlay /> : <FiPause />}
+                {paused
+                  ? <FiPlay aria-hidden="true" />
+                  : <FiPause aria-hidden="true" />}
 
                 {paused ? "Resume" : "Pause"}
 
               </button>
+
+              {/* Reset the orbital system */}
 
               <button
                 type="button"
@@ -648,24 +844,28 @@ export default function TechOrbit() {
                 onClick={resetSystem}
               >
 
-                <FiRefreshCw />
+                <FiRefreshCw aria-hidden="true" />
 
                 Reset
 
               </button>
 
+              {/* Orbital speed slider */}
+
               <label className={styles.speedControl}>
 
                 <span>
-                  SPEED / {speed.toFixed(1)}x
+                  ORBIT SPEED / {speed.toFixed(1)}x
                 </span>
 
                 <input
                   type="range"
                   min="0.5"
                   max="2"
-                  step="0.5"
+                  step="0.1"
                   value={speed}
+                  disabled={reducedMotion}
+                  aria-label="Orbital animation speed"
                   onChange={(event) =>
                     setSpeed(Number(event.target.value))
                   }
@@ -678,90 +878,99 @@ export default function TechOrbit() {
           </div>
 
           {/* ==================================
-              RIGHT SIDE — TECHNOLOGY DETAILS
+              RIGHT SIDE — TECHNOLOGY INSPECTOR
               ================================== */}
 
-          <aside className={styles.detailsPanel}>
+          <aside
+            className={styles.detailsPanel}
+            aria-label="Technology inspector"
+          >
 
             <div className={styles.detailsHeader}>
 
-              <span className={styles.smallLabel}>
+              <p className={styles.smallLabel}>
                 TECHNOLOGY INSPECTOR
-              </span>
+              </p>
 
               <FiCode aria-hidden="true" />
 
             </div>
 
-            {/* Recreates the information animation
-                whenever a different technology
-                is selected. */}
+            {/* Persistent live region allows
+                assistive technology to announce
+                changes to the selected technology. */}
 
             <div
-              key={selected.id}
-              className={styles.detailsContent}
+              className={styles.detailsRegion}
               aria-live="polite"
-              style={
-                {
-                  "--technology-color": selected.color,
-                } as CSSProperties
-              }
+              aria-atomic="true"
             >
 
-              {/* Large technology icon */}
+              <div
+                key={selected.id}
+                className={styles.detailsContent}
+                style={
+                  {
+                    "--technology-color":
+                      selected.color,
+                  } as CSSProperties
+                }
+              >
 
-              <div className={styles.selectedIcon}>
+                {/* Large technology icon */}
 
-                <SelectedIcon aria-hidden="true" />
+                <div className={styles.selectedIcon}>
 
-              </div>
+                  <SelectedIcon aria-hidden="true" />
 
-              <p className={styles.category}>
-                {selected.category}
-              </p>
+                </div>
 
-              <h3 className={styles.technologyName}>
-                {selected.name}
-              </h3>
-
-              <div className={styles.learningStatus}>
-
-                <span />
-
-                {selected.status}
-
-              </div>
-
-              <p className={styles.technologyDescription}>
-
-                {selected.description}
-
-              </p>
-
-              {/* Technology applications */}
-
-              <div className={styles.applications}>
-
-                <p className={styles.smallLabel}>
-                  APPLICATIONS
+                <p className={styles.category}>
+                  {selected.category}
                 </p>
 
-                {selected.applications.map(
-                  (application) => (
+                <h3 className={styles.technologyName}>
+                  {selected.name}
+                </h3>
 
-                    <div
-                      key={application}
-                      className={styles.application}
-                    >
+                <div className={styles.learningStatus}>
 
-                      <span />
+                  <span aria-hidden="true" />
 
-                      {application}
+                  {selected.status}
 
-                    </div>
+                </div>
 
-                  ),
-                )}
+                <p className={styles.technologyDescription}>
+                  {selected.description}
+                </p>
+
+                {/* Technology applications */}
+
+                <div className={styles.applications}>
+
+                  <p className={styles.smallLabel}>
+                    APPLICATIONS
+                  </p>
+
+                  {selected.applications.map(
+                    (application) => (
+
+                      <div
+                        key={application}
+                        className={styles.application}
+                      >
+
+                        <span aria-hidden="true" />
+
+                        {application}
+
+                      </div>
+
+                    ),
+                  )}
+
+                </div>
 
               </div>
 
@@ -769,7 +978,9 @@ export default function TechOrbit() {
 
             {/* ==================================
                 TECHNOLOGY QUICK SELECTOR
-                Also makes selection easier on mobile.
+
+                Provides an easier way to select
+                technologies on mobile devices.
                 ================================== */}
 
             <div className={styles.quickSelect}>
@@ -781,11 +992,9 @@ export default function TechOrbit() {
               <div className={styles.quickGrid}>
 
                 {allTechnologies.map((technology) => {
-
                   const Icon = technology.icon;
 
                   return (
-
                     <button
                       key={technology.id}
                       type="button"
@@ -805,13 +1014,13 @@ export default function TechOrbit() {
                     >
 
                       <Icon
+                        aria-hidden="true"
                         style={{
                           color: technology.color,
                         }}
                       />
 
                     </button>
-
                   );
                 })}
 
@@ -831,7 +1040,7 @@ export default function TechOrbit() {
 
           <div className={styles.statCard}>
 
-            <FiCode />
+            <FiCode aria-hidden="true" />
 
             <div>
 
@@ -847,7 +1056,7 @@ export default function TechOrbit() {
 
           <div className={styles.statCard}>
 
-            <FiServer />
+            <FiServer aria-hidden="true" />
 
             <div>
 
@@ -863,7 +1072,7 @@ export default function TechOrbit() {
 
           <div className={styles.statCard}>
 
-            <FiTool />
+            <FiTool aria-hidden="true" />
 
             <div>
 

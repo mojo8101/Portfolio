@@ -4,16 +4,13 @@
 
 .section {
   position: relative;
-
   padding: 100px 6%;
-
   scroll-margin-top: 100px;
 }
 
 .container {
   width: 100%;
   max-width: 1350px;
-
   margin: 0 auto;
 }
 
@@ -23,43 +20,32 @@
 
 .sectionHeader {
   max-width: 750px;
-
   margin-bottom: 45px;
 }
 
 .sectionLabel {
   display: flex;
   align-items: center;
-
   gap: 14px;
-
   margin-bottom: 20px;
-
   color: #5eead4;
-
   font-family: monospace;
   font-size: 11px;
-
   letter-spacing: 0.2em;
 }
 
 .sectionLabel > span {
   width: 35px;
   height: 1px;
-
   background: #2dd4bf;
-
   box-shadow: 0 0 10px #2dd4bf;
 }
 
 .heading {
   margin: 0;
-
   color: #f8fafc;
-
   font-size: clamp(36px, 5vw, 70px);
   font-weight: 700;
-
   line-height: 1.15;
   letter-spacing: -0.05em;
 }
@@ -74,17 +60,13 @@
 
   background-clip: text;
   -webkit-background-clip: text;
-
   color: transparent;
 }
 
 .description {
   max-width: 620px;
-
   margin-top: 20px;
-
   color: #b0c4d4;
-
   font-size: 16px;
   line-height: 1.8;
 }
@@ -116,9 +98,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   gap: 12px;
-
   padding: 20px 25px;
 
   border-bottom: 1px solid rgba(45, 212, 191, 0.15);
@@ -130,14 +110,12 @@
 .labIdentifier {
   display: flex;
   align-items: center;
-
   gap: 10px;
 
   color: #5eead4;
 
   font-family: monospace;
   font-size: 10px;
-
   letter-spacing: 0.15em;
 }
 
@@ -145,9 +123,13 @@
   color: #94a3b8;
 }
 
+/* Static status light.
+   Does not require a continuous animation. */
+
 .statusDot {
   width: 8px;
   height: 8px;
+  flex-shrink: 0;
 
   border-radius: 50%;
 
@@ -174,7 +156,6 @@
 
 .controlsPanel {
   min-width: 0;
-
   padding: 25px;
 
   border-right: 1px solid rgba(45, 212, 191, 0.12);
@@ -183,27 +164,23 @@
 .panelHeading {
   display: flex;
   align-items: center;
-
   gap: 10px;
 
   color: #5eead4;
 
   font-family: monospace;
   font-size: 11px;
-
   letter-spacing: 0.13em;
 }
 
 .panelHeading svg {
   width: 16px;
   height: 16px;
-
   flex-shrink: 0;
 }
 
 .controlGroup {
   margin-top: 25px;
-
   padding-bottom: 22px;
 
   border-bottom: 1px solid rgba(45, 212, 191, 0.1);
@@ -216,7 +193,6 @@
 
   font-family: monospace;
   font-size: 10px;
-
   letter-spacing: 0.14em;
 }
 
@@ -227,7 +203,8 @@
 .presetGrid {
   display: grid;
 
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
 
   gap: 8px;
 }
@@ -235,11 +212,9 @@
 .presetButton {
   display: flex;
   align-items: center;
-
   gap: 9px;
 
   min-height: 44px;
-
   padding: 10px;
 
   border: 1px solid rgba(45, 212, 191, 0.12);
@@ -248,7 +223,6 @@
   background: rgba(2, 6, 23, 0.35);
 
   color: #b0c4d4;
-
   font-size: 12px;
 
   cursor: pointer;
@@ -258,19 +232,18 @@
     border-color 200ms ease;
 }
 
-.presetButton:hover,
+/* Selected preset remains highlighted
+   on both desktop and touchscreen devices. */
+
 .activePreset {
   border-color: rgba(45, 212, 191, 0.6);
-
   background: rgba(45, 212, 191, 0.1);
-
   color: #ccfbf1;
 }
 
 .presetSwatch {
   width: 13px;
   height: 13px;
-
   flex-shrink: 0;
 
   border-radius: 4px;
@@ -284,7 +257,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   gap: 10px;
 
   margin-top: 12px;
@@ -299,28 +271,25 @@
 .colorControl > div {
   display: flex;
   flex-direction: column;
-
   gap: 5px;
 }
 
 .colorControl span {
   color: #cbd5e1;
-
   font-size: 12px;
 }
 
 .colorControl small {
   color: #94a3b8;
-
   font-family: monospace;
   font-size: 10px;
-
   text-transform: uppercase;
 }
 
 .colorControl input {
   width: 44px;
   height: 44px;
+  flex-shrink: 0;
 
   padding: 2px;
 
@@ -338,7 +307,6 @@
 
 .sliderControl {
   display: block;
-
   margin-top: 18px;
 }
 
@@ -346,13 +314,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   gap: 10px;
 
   margin-bottom: 10px;
 
   color: #cbd5e1;
-
   font-size: 12px;
 }
 
@@ -385,20 +351,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   gap: 12px;
 
   min-height: 44px;
 
   color: #cbd5e1;
-
   font-size: 12px;
 
   cursor: pointer;
 }
 
-/* Visually hide the native checkbox while
-   keeping it accessible to keyboard users. */
+/* Hide the native checkbox visually while
+   retaining keyboard accessibility. */
 
 .toggleControl input {
   position: absolute;
@@ -414,7 +378,6 @@
 
   width: 44px;
   height: 24px;
-
   flex-shrink: 0;
 
   border: 1px solid rgba(148, 163, 184, 0.3);
@@ -429,7 +392,6 @@
   content: "";
 
   position: absolute;
-
   top: 3px;
   left: 3px;
 
@@ -447,13 +409,11 @@
 
 .toggleControl input:checked + .toggleTrack {
   border-color: #2dd4bf;
-
   background: rgba(45, 212, 191, 0.25);
 }
 
 .toggleControl input:checked + .toggleTrack::after {
   background: #5eead4;
-
   transform: translateX(20px);
 }
 
@@ -470,7 +430,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
   gap: 10px;
 
   width: 100%;
@@ -485,14 +444,11 @@
   background: rgba(45, 212, 191, 0.06);
 
   color: #99f6e4;
-
   font-size: 12px;
 
   cursor: pointer;
-}
 
-.resetButton:hover {
-  background: rgba(45, 212, 191, 0.15);
+  transition: background 200ms ease;
 }
 
 /* ==========================================
@@ -510,7 +466,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   gap: 12px;
 
   padding: 22px;
@@ -519,7 +474,6 @@
 .renderBadge {
   display: flex;
   align-items: center;
-
   gap: 6px;
 
   padding: 6px 10px;
@@ -540,6 +494,12 @@
    ========================================== */
 
 .previewStage {
+  /* PERFORMANCE:
+     Animation starts paused until the
+     IntersectionObserver detects visibility. */
+
+  --lab-animation-state: paused;
+
   position: relative;
 
   display: grid;
@@ -561,12 +521,15 @@
   perspective: 1000px;
 }
 
-/* Dynamic background glow uses the selected
-   primary and secondary colors. */
+/* ==========================================
+   DYNAMIC STAGE LIGHTING
+
+   The selected primary color controls the
+   ambient lighting behind the component.
+   ========================================== */
 
 .stageGlow {
   position: absolute;
-
   inset: 0;
 
   background: radial-gradient(
@@ -582,11 +545,12 @@
   pointer-events: none;
 }
 
-/* Technical grid behind the preview card. */
+/* ==========================================
+   TECHNICAL BACKGROUND GRID
+   ========================================== */
 
 .stageGrid {
   position: absolute;
-
   inset: 0;
 
   background-image:
@@ -611,7 +575,9 @@
   pointer-events: none;
 }
 
-/* Decorative ring surrounding the component. */
+/* ==========================================
+   DECORATIVE STAGE RING
+   ========================================== */
 
 .stageRing {
   position: absolute;
@@ -649,6 +615,12 @@
 
 .floating {
   animation: floatCard 5s ease-in-out infinite;
+
+  /* PERFORMANCE:
+     Pauses when the preview leaves the screen
+     or the browser tab becomes inactive. */
+
+  animation-play-state: var(--lab-animation-state);
 }
 
 @keyframes floatCard {
@@ -664,11 +636,15 @@
 
 /* ==========================================
    CUSTOMIZABLE 3D CARD
-
-   Every --lab variable is supplied by React.
    ========================================== */
 
 .previewCard {
+  /* Mouse rotation is now independent from
+     the React configuration variables. */
+
+  --mouse-rotate-x: 0deg;
+  --mouse-rotate-y: 0deg;
+
   position: relative;
 
   display: flex;
@@ -676,7 +652,6 @@
   align-items: center;
 
   min-height: 280px;
-
   padding: 22px;
 
   border: 1px solid color-mix(
@@ -710,13 +685,36 @@
       transparent
     );
 
+  /* Combine the configured rotation with
+     the temporary interactive mouse tilt. */
+
   transform:
     perspective(1000px)
-    rotateX(var(--lab-rotate-x))
-    rotateY(var(--lab-rotate-y));
+    rotateX(
+      calc(
+        var(--lab-rotate-x) +
+        var(--mouse-rotate-x)
+      )
+    )
+    rotateY(
+      calc(
+        var(--lab-rotate-y) +
+        var(--mouse-rotate-y)
+      )
+    );
+
+  /* Helps stabilize 3D rendering. */
+
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+
+  /* PERFORMANCE:
+     JavaScript now handles rotation smoothing.
+
+     Do not add a transform transition here.
+     It would compete with the animation loop. */
 
   transition:
-    transform 180ms ease-out,
     border-radius 150ms ease,
     box-shadow 150ms ease;
 }
@@ -732,7 +730,6 @@
 
   font-family: monospace;
   font-size: 9px;
-
   letter-spacing: 0.1em;
 }
 
@@ -768,18 +765,28 @@
 }
 
 .logo {
+  display: block;
+
   width: 75%;
   height: auto;
 
   object-fit: contain;
+
+  /* Helps prevent flickering during 3D motion. */
+
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
+
+/* ==========================================
+   PREVIEW CARD CONTENT
+   ========================================== */
 
 .cardLabel {
   color: var(--lab-primary);
 
   font-family: monospace;
   font-size: 8px;
-
   letter-spacing: 0.15em;
 }
 
@@ -789,19 +796,16 @@
   color: #f8fafc;
 
   font-size: clamp(24px, 4vw, 32px);
-
   letter-spacing: -0.04em;
 }
 
 .cardDescription {
   color: #94a3b8;
-
   font-size: 12px;
 }
 
 .cardBottom {
   width: 100%;
-
   margin-top: 25px;
 
   text-align: center;
@@ -829,9 +833,12 @@
 
   font-family: monospace;
   font-size: 8px;
-
   letter-spacing: 0.12em;
 }
+
+/* ==========================================
+   INTERACTIVE STAGE INSTRUCTIONS
+   ========================================== */
 
 .stageInstruction {
   position: absolute;
@@ -844,10 +851,11 @@
 
   font-family: monospace;
   font-size: 9px;
-
   letter-spacing: 0.12em;
 
   text-align: center;
+
+  pointer-events: none;
 }
 
 /* ==========================================
@@ -870,7 +878,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   gap: 12px;
 
   padding: 18px 22px;
@@ -879,11 +886,9 @@
 .copyButton {
   display: flex;
   align-items: center;
-
   gap: 7px;
 
   min-height: 44px;
-
   padding: 8px 12px;
 
   border: 1px solid rgba(45, 212, 191, 0.2);
@@ -892,21 +897,18 @@
   background: rgba(45, 212, 191, 0.05);
 
   color: #99f6e4;
-
   font-size: 11px;
 
   cursor: pointer;
-}
 
-.copyButton:hover {
-  background: rgba(45, 212, 191, 0.15);
+  transition: background 200ms ease;
 }
 
 /* ==========================================
-   CODE WINDOW
+   GENERATED CODE WINDOW
 
    Horizontal scrolling prevents long lines
-   of CSS from breaking the mobile layout.
+   from breaking the responsive layout.
    ========================================== */
 
 .codeWindow {
@@ -925,6 +927,13 @@
 
   scrollbar-width: thin;
   scrollbar-color: #24535c #030914;
+
+  /* Prevents horizontal code scrolling from
+     affecting the entire page. */
+
+  overscroll-behavior-x: contain;
+
+  user-select: text;
 }
 
 .codeLine {
@@ -936,18 +945,19 @@
 
   font-family: monospace;
   font-size: 12px;
-
   line-height: 1.8;
 }
 
 .lineNumber {
   width: 45px;
-
   flex-shrink: 0;
 
   padding-right: 14px;
 
-  color: #64748b;
+  /* Improved readability against the
+     dark code editor background. */
+
+  color: #94a3b8;
 
   text-align: right;
 
@@ -964,7 +974,6 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-
   gap: 8px;
 
   margin-top: auto;
@@ -976,7 +985,6 @@
 
   font-family: monospace;
   font-size: 9px;
-
   letter-spacing: 0.1em;
 }
 
@@ -987,19 +995,19 @@
 .concepts {
   display: grid;
 
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
 
   gap: 20px;
-
   margin-top: 24px;
 }
 
 .conceptCard {
   display: flex;
   align-items: center;
-
   gap: 18px;
 
+  min-width: 0;
   padding: 24px;
 
   border: 1px solid rgba(45, 212, 191, 0.13);
@@ -1013,7 +1021,6 @@
 .conceptCard > svg {
   width: 25px;
   height: 25px;
-
   flex-shrink: 0;
 
   color: #2dd4bf;
@@ -1022,7 +1029,6 @@
 .conceptCard > div {
   display: flex;
   flex-direction: column;
-
   gap: 7px;
 
   min-width: 0;
@@ -1040,8 +1046,26 @@
 
   font-family: monospace;
   font-size: 9px;
-
   letter-spacing: 0.1em;
+}
+
+/* ==========================================
+   DESKTOP HOVER EFFECTS
+
+   Prevents sticky hover states on mobile.
+   ========================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  .presetButton:hover {
+    border-color: rgba(45, 212, 191, 0.6);
+    background: rgba(45, 212, 191, 0.1);
+    color: #ccfbf1;
+  }
+
+  .resetButton:hover,
+  .copyButton:hover {
+    background: rgba(45, 212, 191, 0.15);
+  }
 }
 
 /* ==========================================
@@ -1049,7 +1073,8 @@
    ========================================== */
 
 .lab button:focus-visible,
-.lab input:focus-visible {
+.lab input:focus-visible,
+.codeWindow:focus-visible {
   outline: 2px solid #5eead4;
   outline-offset: 3px;
 }
@@ -1076,7 +1101,6 @@
 
 /* ==========================================
    MOBILE RESPONSIVENESS
-   Stack configuration and output panels.
    ========================================== */
 
 @media (max-width: 800px) {
@@ -1097,6 +1121,8 @@
     margin-left: auto;
   }
 
+  /* Stack configuration and preview panels. */
+
   .workspace {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1112,13 +1138,33 @@
     min-height: 360px;
   }
 
+  /* Slightly reduce backdrop blur on mobile
+     to reduce rendering work. */
+
+  .lab {
+    backdrop-filter: blur(10px);
+  }
+
+  .conceptCard {
+    backdrop-filter: blur(8px);
+  }
+
+  /* Preserve the existing compact mobile
+     code editor with internal scrolling. */
+
+  .codeWindow {
+    flex: none;
+
+    min-height: 240px;
+    max-height: 300px;
+  }
+
   .concepts {
     gap: 10px;
   }
 
   .conceptCard {
     flex-direction: column;
-
     gap: 10px;
 
     padding: 16px 8px;
@@ -1176,7 +1222,6 @@
 
   .previewCard {
     min-height: 250px;
-
     padding: 16px;
   }
 
@@ -1186,14 +1231,8 @@
   }
 
   .codeWindow {
-    /* Allows the code editor to fill the available space. */
-flex: 1;
-
-/* Maintains a comfortable minimum editor height. */
-min-height: 300px;
-
-/* Removes the previous maximum height restriction. */
-max-height: none;
+    margin-right: 12px;
+    margin-left: 12px;
   }
 
   .codeLine {
@@ -1218,13 +1257,31 @@ max-height: none;
 }
 
 /* ==========================================
-   TOUCHSCREEN DEVICES
-   Hide mouse-specific instructions.
+   TOUCHSCREEN OPTIMIZATION
    ========================================== */
 
 @media (hover: none) {
+  /* Mouse instructions are unnecessary
+     on touchscreen devices. */
+
   .stageInstruction {
     display: none;
+  }
+
+  /* Disable interactive mouse tilt while
+     preserving the user's rotation sliders. */
+
+  .previewCard {
+    --mouse-rotate-x: 0deg !important;
+    --mouse-rotate-y: 0deg !important;
+  }
+}
+
+@media (pointer: coarse) {
+  /* Larger touch targets for range sliders. */
+
+  .sliderControl input {
+    min-height: 36px;
   }
 }
 
@@ -1237,25 +1294,21 @@ max-height: none;
     animation: none;
   }
 
+  .previewCard {
+    --mouse-rotate-x: 0deg !important;
+    --mouse-rotate-y: 0deg !important;
+  }
+
   .previewCard,
   .presetButton,
   .toggleTrack,
-  .toggleTrack::after {
+  .toggleTrack::after,
+  .resetButton,
+  .copyButton {
     transition: none;
   }
-}
 
-/* ==========================================
-   MOBILE CODE EDITOR
-   Prevents the editor from becoming too
-   tall on smaller screens.
-   ========================================== */
-
-@media (max-width: 800px) {
-  .codeWindow {
-    flex: none;
-    min-height: 240px;
-    max-height: 300px;
+  .stageInstruction {
+    display: none;
   }
 }
-

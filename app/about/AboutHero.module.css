@@ -44,7 +44,8 @@
 
   min-width: 0;
 
-  animation: revealContent 900ms ease both;
+  /* Shorter entrance animation improves perceived loading. */
+animation: revealContent 500ms ease both;
 }
 
 /* Smooth entrance animation */
@@ -309,7 +310,8 @@
 
   min-width: 0;
 
-  animation: revealContent 1s 150ms ease both;
+  /* Slight delay preserves the staggered entrance effect. */
+  animation: revealContent 650ms 100ms ease both;
 }
 
 /* ==========================================
@@ -469,3 +471,18 @@
     transform: none;
   }
 }
+
+/* ==========================================
+   TOUCH DEVICE OPTIMIZATION
+
+   Prevents hover movement from becoming
+   stuck after tapping a button on mobile.
+   ========================================== */
+
+@media (hover: none) {
+  .primaryButton:hover,
+  .secondaryButton:hover {
+    transform: none;
+  }
+}
+

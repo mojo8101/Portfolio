@@ -4,6 +4,7 @@ import {
   useState,
   useRef,
   useEffect,
+  useMemo,
   type CSSProperties,
   type PointerEvent,
 } from "react";
@@ -24,7 +25,7 @@ import {
 import styles from "./DeveloperLab.module.css";
 
 // ==========================================
-// CONFIGURATION TYPE
+// TYPESCRIPT CONFIGURATION
 // Defines every customizable card property.
 // ==========================================
 
@@ -38,9 +39,24 @@ type LabSettings = {
   floating: boolean;
 };
 
+type Tilt = {
+  x: number;
+  y: number;
+};
+
+// ==========================================
+// PERFORMANCE CONFIGURATION
+// Controls the interactive mouse movement.
+// ==========================================
+
+const TILT_CONFIG = {
+  strength: 18,
+  smoothing: 18,
+  threshold: 0.02,
+};
+
 // ==========================================
 // DEFAULT CONFIGURATION
-// Matches the existing portfolio theme.
 // ==========================================
 
 const defaultSettings: LabSettings = {
@@ -55,11 +71,14 @@ const defaultSettings: LabSettings = {
 
 // ==========================================
 // DESIGN PRESETS
-// Each preset changes multiple settings
-// at the same time.
+// Stored outside the component so they are
+// not recreated during React renders.
 // ==========================================
 
-const presets = [
+const presets: {
+  name: string;
+  settings: LabSettings;
+}[] = [
   {
     name: "Nexus",
     settings: defaultSettings,
@@ -104,8 +123,7 @@ const presets = [
 
 // ==========================================
 // REUSABLE SLIDER COMPONENT
-// Prevents us from repeating the same
-// input structure for every control.
+// Used for radius, glow, and 3D rotation.
 // ==========================================
 
 type SliderProps = {
@@ -127,16 +145,13 @@ function Slider({
 }: SliderProps) {
   return (
     <label className={styles.sliderControl}>
-
       <div className={styles.sliderHeader}>
-
         <span>{label}</span>
 
         <strong>
           {value}
           {unit}
         </strong>
-
       </div>
 
       <input
@@ -144,159 +159,43 @@ function Slider({
         min={min}
         max={max}
         value={value}
+        aria-label={label}
+        aria-valuetext={`${value}${unit}`}
         onChange={(event) =>
           onChange(Number(event.target.value))
         }
       />
-
     </label>
   );
 }
 
 // ==========================================
-// MAIN DEVELOPER LAB COMPONENT
+// CSS GENERATOR
+//
+// Kept outside the main component to separate
+// code generation from interface rendering.
+//
+// The exported values match the preview's
+// gradient, border, glow, and floating motion.
 // ==========================================
 
-export default function DeveloperLab() {
-
-  // Stores all customizable properties.
-
-  const [settings, setSettings] =
-    useState<LabSettings>(defaultSettings);
-
-  // Tracks the currently selected preset.
-
-  const [activePreset, setActivePreset] =
-    useState("Nexus");
-
-  // Tracks clipboard feedback.
-
-  const [copied, setCopied] = useState(false);
-
-  const [copyError, setCopyError] = useState(false);
-
-  const [mouseTilt, setMouseTilt] = useState({ x: 0, y: 0 });
-
-  // Stores the clipboard feedback timer.
-
-  const copyTimer = useRef<
-    ReturnType<typeof setTimeout> | null
-  >(null);
-
-  // Clean up the timer when the component unmounts.
-
-  useEffect(() => {
-    return () => {
-      if (copyTimer.current) {
-        clearTimeout(copyTimer.current);
-      }
-    };
-  }, []);
-
-  // ==========================================
-  // UPDATE INDIVIDUAL SETTINGS
-  //
-  // The generic type ensures each property
-  // receives the correct type of value.
-  // ==========================================
-
-  function updateSetting<K extends keyof LabSettings>(
-    key: K,
-    value: LabSettings[K],
-  ) {
-    setSettings((previous) => ({
-      ...previous,
-      [key]: value,
-    }));
-
-    setActivePreset("Custom");
-  }
-
-  // ==========================================
-  // APPLY A DESIGN PRESET
-  // ==========================================
-
-  function applyPreset(
-    name: string,
-    newSettings: LabSettings,
-  ) {
-    setSettings({ ...newSettings });
-    setActivePreset(name);
-  }
-
-  // ==========================================
-  // RESET THE LAB
-  // ==========================================
-
-  function resetLab() {
-    setSettings({ ...defaultSettings });
-    setActivePreset("Nexus");
-    setMouseTilt({ x: 0, y: 0 });
-  }
-
-  // ==========================================
-  // INTERACTIVE MOUSE TILT
-  //
-  // Calculates the mouse position relative
-  // to the center of the preview area.
-  // ==========================================
-
-  function handlePointerMove(
-    event: PointerEvent<HTMLDivElement>,
-  ) {
-    // Prevent mouse-based movement on touchscreens.
-
-    if (event.pointerType !== "mouse") {
-      return;
-    }
-
-    // Respect reduced-motion preferences.
-
-    if (
-      window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches
-    ) {
-      setMouseTilt({ x: 0, y: 0 });
-      return;
-    }
-
-    const bounds =
-      event.currentTarget.getBoundingClientRect();
-
-    const x =
-      (event.clientX - bounds.left) / bounds.width;
-
-    const y =
-      (event.clientY - bounds.top) / bounds.height;
-
-    setMouseTilt({
-      x: (0.5 - y) * 18,
-      y: (x - 0.5) * 18,
-    });
-  }
-
-  // ==========================================
-  // GENERATE LIVE CSS
-  //
-  // Template literals insert the current
-  // settings directly into valid CSS.
-  // ==========================================
-
-  const generatedCSS = `.component {
+function generateCSS(settings: LabSettings) {
+  return `.component {
   background: linear-gradient(
     135deg,
-    ${settings.primary}30,
-    ${settings.secondary}10,
+    color-mix(in srgb, ${settings.primary} 19%, transparent),
+    color-mix(in srgb, ${settings.secondary} 6%, transparent),
     #07111f
   );
 
-  border: 1px solid ${settings.primary}80;
+  border: 1px solid
+    color-mix(in srgb, ${settings.primary} 50%, transparent);
 
   border-radius: ${settings.radius}px;
 
   box-shadow:
-    0 0 ${settings.glow}px ${settings.primary}45;
+    0 0 ${settings.glow}px
+    color-mix(in srgb, ${settings.primary} 27%, transparent);
 
   transform:
     perspective(1000px)
@@ -305,7 +204,7 @@ export default function DeveloperLab() {
 
   animation: ${
     settings.floating
-      ? "float 7s ease-in-out infinite"
+      ? "float 5s ease-in-out infinite"
       : "none"
   };
 }
@@ -318,7 +217,7 @@ ${
   }
 
   50% {
-    translate: 0 -12px;
+    translate: 0 -8px;
   }
 }
 
@@ -327,54 +226,674 @@ ${
 }@media (prefers-reduced-motion: reduce) {
   .component {
     animation: none;
+    transition: none;
   }
 }`;
+}
 
-  // ==========================================
-  // COPY GENERATED CSS
-  // ==========================================
+// ==========================================
+// MAIN DEVELOPER LAB COMPONENT
+// ==========================================
 
-  async function copyCode() {
-    try {
-      await navigator.clipboard.writeText(
-        generatedCSS,
+export default function DeveloperLab() {
+  // ========================================
+  // REACT STATE
+  //
+  // Only information that affects the actual
+  // interface needs to be stored in state.
+  // ========================================
+
+  const [settings, setSettings] =
+    useState<LabSettings>(defaultSettings);
+
+  const [activePreset, setActivePreset] =
+    useState("Nexus");
+
+  const [copied, setCopied] = useState(false);
+
+  const [copyError, setCopyError] =
+    useState(false);
+
+  // ========================================
+  // DOM REFERENCES
+  //
+  // References allow us to update the preview
+  // without re-rendering the entire lab.
+  // ========================================
+
+  const previewStageRef =
+    useRef<HTMLDivElement>(null);
+
+  const previewCardRef =
+    useRef<HTMLDivElement>(null);
+
+  const codeWindowRef =
+    useRef<HTMLDivElement>(null);
+
+  // ========================================
+  // ANIMATION REFERENCES
+  //
+  // Unlike React state, changing a ref does
+  // not trigger a component re-render.
+  // ========================================
+
+  const currentTilt = useRef<Tilt>({
+    x: 0,
+    y: 0,
+  });
+
+  const targetTilt = useRef<Tilt>({
+    x: 0,
+    y: 0,
+  });
+
+  const animationFrame = useRef(0);
+
+  const lastFrameTime = useRef(0);
+
+  const isVisible = useRef(false);
+
+  const reducedMotion = useRef(false);
+
+  const pointerEnabled = useRef(false);
+
+  // Clipboard references.
+
+  const copyTimer = useRef<
+    ReturnType<typeof setTimeout> | null
+  >(null);
+
+  const copyRequest = useRef(0);
+
+  // ========================================
+  // MEMOIZED CSS OUTPUT
+  //
+  // Only regenerate the CSS when the actual
+  // configuration changes.
+  //
+  // Mouse movement no longer affects this.
+  // ========================================
+
+  const generatedCSS = useMemo(
+    () => generateCSS(settings),
+    [settings],
+  );
+
+  const codeLines = useMemo(
+    () => generatedCSS.split("\n"),
+    [generatedCSS],
+  );
+
+  // ========================================
+  // APPLY MOUSE TILT DIRECTLY TO THE CARD
+  //
+  // Updates two CSS variables instead of
+  // triggering a React state update.
+  // ========================================
+
+  function applyTilt(tilt: Tilt) {
+    const card = previewCardRef.current;
+
+    if (!card) return;
+
+    card.style.setProperty(
+      "--mouse-rotate-x",
+      `${tilt.x.toFixed(3)}deg`,
+    );
+
+    card.style.setProperty(
+      "--mouse-rotate-y",
+      `${tilt.y.toFixed(3)}deg`,
+    );
+  }
+
+  // ========================================
+  // STOP THE MOUSE ANIMATION
+  // ========================================
+
+  function stopTiltAnimation() {
+    if (animationFrame.current) {
+      cancelAnimationFrame(
+        animationFrame.current,
+      );
+    }
+
+    animationFrame.current = 0;
+    lastFrameTime.current = 0;
+  }
+
+  // ========================================
+  // RESET THE MOUSE TILT IMMEDIATELY
+  //
+  // Used when the preview leaves the screen,
+  // the browser tab closes, or motion is
+  // disabled.
+  // ========================================
+
+  function resetTiltImmediately() {
+    stopTiltAnimation();
+
+    currentTilt.current = {
+      x: 0,
+      y: 0,
+    };
+
+    targetTilt.current = {
+      x: 0,
+      y: 0,
+    };
+
+    applyTilt(currentTilt.current);
+  }
+
+  // ========================================
+  // SMOOTH MOUSE ANIMATION
+  //
+  // requestAnimationFrame synchronizes the
+  // movement with the browser's refresh rate.
+  //
+  // Time-based smoothing keeps the movement
+  // consistent across different displays.
+  // ========================================
+
+  function animateTilt(timestamp: number) {
+    animationFrame.current = 0;
+
+    if (
+      document.hidden ||
+      !isVisible.current ||
+      reducedMotion.current ||
+      !pointerEnabled.current
+    ) {
+      resetTiltImmediately();
+      return;
+    }
+
+    // Calculate the time since the last frame.
+
+    const delta = lastFrameTime.current
+      ? Math.min(
+          timestamp - lastFrameTime.current,
+          50,
+        )
+      : 1000 / 60;
+
+    lastFrameTime.current = timestamp;
+
+    // Exponential interpolation creates
+    // smooth movement without overshooting.
+
+    const smoothing =
+      1 -
+      Math.exp(
+        (-TILT_CONFIG.smoothing * delta) /
+          1000,
       );
 
-      setCopied(true);
-      setCopyError(false);
+    const current = currentTilt.current;
+    const target = targetTilt.current;
+
+    current.x +=
+      (target.x - current.x) * smoothing;
+
+    current.y +=
+      (target.y - current.y) * smoothing;
+
+    // Stop requesting animation frames once
+    // the card reaches its target position.
+
+    const finished =
+      Math.abs(target.x - current.x) <
+        TILT_CONFIG.threshold &&
+      Math.abs(target.y - current.y) <
+        TILT_CONFIG.threshold;
+
+    if (finished) {
+      current.x = target.x;
+      current.y = target.y;
+
+      applyTilt(current);
+
+      lastFrameTime.current = 0;
+
+      return;
+    }
+
+    applyTilt(current);
+
+    animationFrame.current =
+      requestAnimationFrame(animateTilt);
+  }
+
+  // ========================================
+  // START THE ANIMATION ONLY WHEN NEEDED
+  //
+  // Prevents multiple animation loops from
+  // running at the same time.
+  // ========================================
+
+  function startTiltAnimation() {
+    if (
+      animationFrame.current ||
+      document.hidden ||
+      !isVisible.current ||
+      reducedMotion.current ||
+      !pointerEnabled.current
+    ) {
+      return;
+    }
+
+    animationFrame.current =
+      requestAnimationFrame(animateTilt);
+  }
+
+  // ========================================
+  // INTERACTIVE MOUSE TRACKING
+  //
+  // Uses the stationary preview stage rather
+  // than the moving card to calculate position.
+  // ========================================
+
+  function handlePointerMove(
+    event: PointerEvent<HTMLDivElement>,
+  ) {
+    // Touchscreens do not need mouse tilt.
+
+    if (
+      event.pointerType !== "mouse" ||
+      !pointerEnabled.current ||
+      reducedMotion.current ||
+      !isVisible.current ||
+      document.hidden
+    ) {
+      return;
+    }
+
+    const bounds =
+      event.currentTarget.getBoundingClientRect();
+
+    if (!bounds.width || !bounds.height) {
+      return;
+    }
+
+    // Normalize and limit the mouse position.
+
+    const x = Math.max(
+      0,
+      Math.min(
+        1,
+        (event.clientX - bounds.left) /
+          bounds.width,
+      ),
+    );
+
+    const y = Math.max(
+      0,
+      Math.min(
+        1,
+        (event.clientY - bounds.top) /
+          bounds.height,
+      ),
+    );
+
+    targetTilt.current = {
+      x: (0.5 - y) * TILT_CONFIG.strength,
+      y: (x - 0.5) * TILT_CONFIG.strength,
+    };
+
+    startTiltAnimation();
+  }
+
+  // ========================================
+  // RETURN TO THE CONFIGURED CARD ROTATION
+  // when the mouse leaves the preview.
+  // ========================================
+
+  function handlePointerLeave() {
+    targetTilt.current = {
+      x: 0,
+      y: 0,
+    };
+
+    startTiltAnimation();
+  }
+
+  // ========================================
+  // VISIBILITY AND MOTION OPTIMIZATION
+  //
+  // Monitors:
+  // - Whether the preview is on-screen.
+  // - Whether the browser tab is active.
+  // - Reduced-motion preferences.
+  // - Mouse and touchscreen capabilities.
+  // ========================================
+
+  useEffect(() => {
+    const stage = previewStageRef.current;
+    const card = previewCardRef.current;
+
+    if (!stage || !card) return;
+
+    const motionQuery = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+
+    const pointerQuery = window.matchMedia(
+      "(any-hover: hover) and (any-pointer: fine)",
+    );
+
+    // Reset animation references without
+    // depending on React component renders.
+
+    function resetAnimation() {
+      if (animationFrame.current) {
+        cancelAnimationFrame(
+          animationFrame.current,
+        );
+      }
+
+      animationFrame.current = 0;
+      lastFrameTime.current = 0;
+
+      currentTilt.current = { x: 0, y: 0 };
+      targetTilt.current = { x: 0, y: 0 };
+
+      card?.style.setProperty(
+        "--mouse-rotate-x",
+        "0deg",
+      );
+
+      card?.style.setProperty(
+        "--mouse-rotate-y",
+        "0deg",
+      );
+    }
+
+    // Controls the continuous CSS animation.
+
+    function updatePlayback() {
+      const shouldAnimate =
+        isVisible.current &&
+        !document.hidden &&
+        !reducedMotion.current;
+
+      stage?.style.setProperty(
+        "--lab-animation-state",
+        shouldAnimate ? "running" : "paused",
+      );
+
+      if (
+        !shouldAnimate ||
+        !pointerEnabled.current
+      ) {
+        resetAnimation();
+      }
+    }
+
+    // Cache browser preferences instead of
+    // checking matchMedia on every mouse event.
+
+    function updatePreferences() {
+      reducedMotion.current =
+        motionQuery.matches;
+
+      pointerEnabled.current =
+        pointerQuery.matches;
+
+      updatePlayback();
+    }
+
+    updatePreferences();
+
+    // Observe only the animated preview.
+    // The rest of the lab remains interactive.
+
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisible.current =
+                entry.isIntersecting;
+
+              updatePlayback();
+            },
+            {
+              threshold: 0,
+            },
+          )
+        : null;
+
+    if (observer) {
+      observer.observe(stage);
+    } else {
+      isVisible.current = true;
+      updatePlayback();
+    }
+
+    motionQuery.addEventListener(
+      "change",
+      updatePreferences,
+    );
+
+    pointerQuery.addEventListener(
+      "change",
+      updatePreferences,
+    );
+
+    document.addEventListener(
+      "visibilitychange",
+      updatePlayback,
+    );
+
+    window.addEventListener(
+      "blur",
+      resetAnimation,
+    );
+
+    // ======================================
+    // CLEANUP
+    //
+    // Prevents animations and listeners from
+    // continuing after leaving the About page.
+    // ======================================
+
+    return () => {
+      observer?.disconnect();
+
+      motionQuery.removeEventListener(
+        "change",
+        updatePreferences,
+      );
+
+      pointerQuery.removeEventListener(
+        "change",
+        updatePreferences,
+      );
+
+      document.removeEventListener(
+        "visibilitychange",
+        updatePlayback,
+      );
+
+      window.removeEventListener(
+        "blur",
+        resetAnimation,
+      );
+
+      resetAnimation();
+    };
+  }, []);
+
+  // ========================================
+  // CLIPBOARD CLEANUP
+  // ========================================
+
+  useEffect(() => {
+    return () => {
+      // Invalidate unfinished clipboard requests.
+
+      copyRequest.current += 1;
 
       if (copyTimer.current) {
         clearTimeout(copyTimer.current);
       }
+    };
+  }, []);
+
+  // ========================================
+  // CLEAR OLD CLIPBOARD FEEDBACK
+  //
+  // Prevents "Copied!" from remaining visible
+  // after the configuration has changed.
+  // ========================================
+
+  function clearCopyFeedback() {
+    copyRequest.current += 1;
+
+    if (copyTimer.current) {
+      clearTimeout(copyTimer.current);
+
+      copyTimer.current = null;
+    }
+
+    setCopied(false);
+    setCopyError(false);
+  }
+
+  // ========================================
+  // UPDATE INDIVIDUAL SETTINGS
+  // ========================================
+
+  function updateSetting<
+    K extends keyof LabSettings,
+  >(
+    key: K,
+    value: LabSettings[K],
+  ) {
+    if (settings[key] === value) {
+      return;
+    }
+
+    setSettings((previous) => ({
+      ...previous,
+      [key]: value,
+    }));
+
+    setActivePreset("Custom");
+
+    clearCopyFeedback();
+  }
+
+  // ========================================
+  // APPLY A DESIGN PRESET
+  // ========================================
+
+  function applyPreset(
+    name: string,
+    newSettings: LabSettings,
+  ) {
+    setSettings({ ...newSettings });
+
+    setActivePreset(name);
+
+    clearCopyFeedback();
+  }
+
+  // ========================================
+  // RESET THE LAB
+  // ========================================
+
+  function resetLab() {
+    setSettings({ ...defaultSettings });
+
+    setActivePreset("Nexus");
+
+    resetTiltImmediately();
+
+    clearCopyFeedback();
+  }
+
+  // ========================================
+  // COPY GENERATED CSS
+  //
+  // Includes error handling for browsers
+  // that restrict clipboard access.
+  // ========================================
+
+  async function copyCode() {
+    clearCopyFeedback();
+
+    const requestId = copyRequest.current;
+
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error(
+          "Clipboard API unavailable",
+        );
+      }
+
+      await navigator.clipboard.writeText(
+        generatedCSS,
+      );
+
+      // Ignore outdated clipboard requests.
+
+      if (
+        requestId !== copyRequest.current
+      ) {
+        return;
+      }
+
+      setCopied(true);
 
       copyTimer.current = setTimeout(() => {
         setCopied(false);
-      }, 2000);
 
+        copyTimer.current = null;
+      }, 2000);
     } catch {
+      if (
+        requestId !== copyRequest.current
+      ) {
+        return;
+      }
+
+      setCopied(false);
       setCopyError(true);
+
+      // Select the generated code as a fallback
+      // so visitors can copy it manually.
+
+      const codeWindow = codeWindowRef.current;
+      const selection = window.getSelection();
+
+      if (codeWindow && selection) {
+        const range = document.createRange();
+
+        range.selectNodeContents(codeWindow);
+
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
     }
   }
 
-  // ==========================================
+  // ========================================
   // DYNAMIC CSS VARIABLES
   //
-  // React sends the current settings to
-  // our CSS module using custom properties.
-  // ==========================================
+  // These represent the actual configuration.
+  //
+  // Mouse rotation is handled separately
+  // through the preview card's DOM reference.
+  // ========================================
 
   const previewStyles = {
     "--lab-primary": settings.primary,
     "--lab-secondary": settings.secondary,
     "--lab-radius": `${settings.radius}px`,
     "--lab-glow": `${settings.glow}px`,
-
-    "--lab-rotate-x":
-      `${settings.rotationX + mouseTilt.x}deg`,
-
-    "--lab-rotate-y":
-      `${settings.rotationY + mouseTilt.y}deg`,
-
+    "--lab-rotate-x": `${settings.rotationX}deg`,
+    "--lab-rotate-y": `${settings.rotationY}deg`,
   } as CSSProperties;
 
   return (
@@ -383,21 +902,16 @@ ${
       className={styles.section}
       aria-labelledby="lab-heading"
     >
-
       <div className={styles.container}>
-
-        {/* ==================================
+        {/* ================================
             SECTION INTRODUCTION
-            ================================== */}
+            ================================ */}
 
         <header className={styles.sectionHeader}>
-
           <div className={styles.sectionLabel}>
-
-            <span />
+            <span aria-hidden="true" />
 
             03 / INTERACTIVE DEVELOPMENT
-
           </div>
 
           <h2
@@ -413,61 +927,52 @@ ${
             Customize a component and watch
             the code evolve in real time.
           </p>
-
         </header>
 
-        {/* ==================================
+        {/* ================================
             MAIN LAB WORKSPACE
-            ================================== */}
+            ================================ */}
 
         <div className={styles.lab}>
-
-          {/* Workspace header */}
-
           <div className={styles.labHeader}>
-
             <div className={styles.environmentStatus}>
-
-              <span className={styles.statusDot} />
+              <span
+                className={styles.statusDot}
+                aria-hidden="true"
+              />
 
               LIVE ENVIRONMENT
-
             </div>
 
             <div className={styles.labIdentifier}>
               LAB / 001
             </div>
-
           </div>
 
           <div className={styles.workspace}>
+            {/* ==============================
+                CONFIGURATION PANEL
+                ============================== */}
 
-            {/* ==================================
-                LEFT PANEL — CONFIGURATION
-                ================================== */}
-
-            <aside className={styles.controlsPanel}>
-
+            <aside
+              className={styles.controlsPanel}
+              aria-label="Component configuration"
+            >
               <div className={styles.panelHeading}>
-
                 <FiSliders aria-hidden="true" />
 
                 CONFIGURATION
-
               </div>
 
               {/* DESIGN PRESETS */}
 
               <div className={styles.controlGroup}>
-
                 <p className={styles.smallLabel}>
                   DESIGN PRESETS
                 </p>
 
                 <div className={styles.presetGrid}>
-
                   {presets.map((preset) => (
-
                     <button
                       key={preset.name}
                       type="button"
@@ -486,49 +991,41 @@ ${
                         )
                       }
                     >
-
                       <span
+                        aria-hidden="true"
                         className={styles.presetSwatch}
                         style={{
-                          background:
-                            `linear-gradient(
-                              135deg,
-                              ${preset.settings.primary},
-                              ${preset.settings.secondary}
-                            )`,
+                          background: `linear-gradient(
+                            135deg,
+                            ${preset.settings.primary},
+                            ${preset.settings.secondary}
+                          )`,
                         }}
                       />
 
                       {preset.name}
-
                     </button>
-
                   ))}
-
                 </div>
-
               </div>
 
               {/* COLOR CUSTOMIZATION */}
 
               <div className={styles.controlGroup}>
-
                 <p className={styles.smallLabel}>
                   COLOR SYSTEM
                 </p>
 
                 <label className={styles.colorControl}>
-
                   <div>
-
                     <span>Primary Color</span>
 
                     <small>{settings.primary}</small>
-
                   </div>
 
                   <input
                     type="color"
+                    aria-label="Primary color"
                     value={settings.primary}
                     onChange={(event) =>
                       updateSetting(
@@ -537,21 +1034,18 @@ ${
                       )
                     }
                   />
-
                 </label>
 
                 <label className={styles.colorControl}>
-
                   <div>
-
                     <span>Secondary Color</span>
 
                     <small>{settings.secondary}</small>
-
                   </div>
 
                   <input
                     type="color"
+                    aria-label="Secondary color"
                     value={settings.secondary}
                     onChange={(event) =>
                       updateSetting(
@@ -560,15 +1054,12 @@ ${
                       )
                     }
                   />
-
                 </label>
-
               </div>
 
               {/* COMPONENT GEOMETRY */}
 
               <div className={styles.controlGroup}>
-
                 <p className={styles.smallLabel}>
                   COMPONENT GEOMETRY
                 </p>
@@ -594,13 +1085,11 @@ ${
                     updateSetting("glow", value)
                   }
                 />
-
               </div>
 
               {/* 3D TRANSFORMATIONS */}
 
               <div className={styles.controlGroup}>
-
                 <p className={styles.smallLabel}>
                   3D TRANSFORMATION
                 </p>
@@ -626,19 +1115,16 @@ ${
                     updateSetting("rotationY", value)
                   }
                 />
-
               </div>
 
-              {/* ANIMATION TOGGLE */}
+              {/* FLOATING ANIMATION TOGGLE */}
 
               <div className={styles.controlGroup}>
-
                 <p className={styles.smallLabel}>
                   MOTION SYSTEM
                 </p>
 
                 <label className={styles.toggleControl}>
-
                   <span>Floating Animation</span>
 
                   <input
@@ -656,75 +1142,69 @@ ${
                     className={styles.toggleTrack}
                     aria-hidden="true"
                   />
-
                 </label>
-
               </div>
 
-              {/* RESET BUTTON */}
+              {/* RESET CONFIGURATION */}
 
               <button
                 type="button"
                 className={styles.resetButton}
                 onClick={resetLab}
               >
-
                 <FiRefreshCw aria-hidden="true" />
 
                 Reset Configuration
-
               </button>
-
             </aside>
 
-            {/* ==================================
-                RIGHT SIDE — PREVIEW AND CODE
-                ================================== */}
+            {/* ==============================
+                LIVE PREVIEW AND CODE OUTPUT
+                ============================== */}
 
             <div className={styles.outputPanel}>
-
-              {/* LIVE PREVIEW HEADER */}
-
               <div className={styles.previewHeader}>
-
                 <div className={styles.panelHeading}>
-
                   <FiMonitor aria-hidden="true" />
 
                   LIVE PREVIEW
-
                 </div>
 
                 <span className={styles.renderBadge}>
-
                   <FiZap aria-hidden="true" />
 
                   REAL-TIME
-
                 </span>
-
               </div>
 
-              {/* ==================================
+              {/* ============================
                   INTERACTIVE PREVIEW STAGE
-                  ================================== */}
+                  ============================ */}
 
               <div
+                ref={previewStageRef}
                 className={styles.previewStage}
                 style={previewStyles}
                 onPointerMove={handlePointerMove}
-                onPointerLeave={() =>
-                  setMouseTilt({ x: 0, y: 0 })
-                }
+                onPointerLeave={handlePointerLeave}
+                onPointerCancel={handlePointerLeave}
               >
+                {/* Decorative background layers */}
 
-                {/* Decorative lighting */}
+                <div
+                  className={styles.stageGlow}
+                  aria-hidden="true"
+                />
 
-                <div className={styles.stageGlow} />
+                <div
+                  className={styles.stageGrid}
+                  aria-hidden="true"
+                />
 
-                <div className={styles.stageGrid} />
-
-                <div className={styles.stageRing} />
+                <div
+                  className={styles.stageRing}
+                  aria-hidden="true"
+                />
 
                 {/* Floating animation wrapper */}
 
@@ -735,23 +1215,21 @@ ${
                       : ""
                   }`}
                 >
+                  {/* Customizable 3D component */}
 
-                  {/* Main customizable component */}
-
-                  <div className={styles.previewCard}>
-
+                  <div
+                    ref={previewCardRef}
+                    className={styles.previewCard}
+                  >
                     <div className={styles.cardTop}>
-
                       <span>COMPONENT / 001</span>
 
                       <FiLayers aria-hidden="true" />
-
                     </div>
 
-                    {/* Your existing custom JB logo */}
+                    {/* Existing custom JB logo */}
 
                     <div className={styles.logoContainer}>
-
                       <Image
                         src="/images/logo.svg"
                         alt="JB developer logo"
@@ -759,7 +1237,6 @@ ${
                         height={100}
                         className={styles.logo}
                       />
-
                     </div>
 
                     <p className={styles.cardLabel}>
@@ -773,37 +1250,28 @@ ${
                     </p>
 
                     <div className={styles.cardBottom}>
-
-                      <span />
+                      <span aria-hidden="true" />
 
                       <p>BUILD / LEARN / CREATE</p>
-
                     </div>
-
                   </div>
-
                 </div>
 
                 <span className={styles.stageInstruction}>
                   MOVE YOUR CURSOR TO INTERACT
                 </span>
-
               </div>
 
-              {/* ==================================
+              {/* ============================
                   GENERATED CSS OUTPUT
-                  ================================== */}
+                  ============================ */}
 
               <div className={styles.codePanel}>
-
                 <div className={styles.codeHeader}>
-
                   <div className={styles.panelHeading}>
-
                     <FiCode aria-hidden="true" />
 
                     GENERATED CSS
-
                   </div>
 
                   <button
@@ -811,112 +1279,97 @@ ${
                     className={styles.copyButton}
                     onClick={copyCode}
                   >
-
-                    {copied
-                      ? <FiCheck />
-                      : <FiCopy />
-                    }
+                    {copied ? (
+                      <FiCheck aria-hidden="true" />
+                    ) : (
+                      <FiCopy aria-hidden="true" />
+                    )}
 
                     {copied ? "Copied!" : "Copy Code"}
-
                   </button>
-
                 </div>
 
-                <div className={styles.codeWindow}>
+                {/* Numbered and scrollable code */}
 
-                  {/* Generate a numbered line
-                      for every line of CSS. */}
-
-                  {generatedCSS
-                    .split("\n")
-                    .map((line, index) => (
-
-                      <div
-                        key={index}
-                        className={styles.codeLine}
+                <div
+                  ref={codeWindowRef}
+                  className={styles.codeWindow}
+                  role="region"
+                  aria-label="Generated CSS code"
+                  tabIndex={0}
+                >
+                  {codeLines.map((line, index) => (
+                    <div
+                      key={index}
+                      className={styles.codeLine}
+                    >
+                      <span
+                        className={styles.lineNumber}
+                        aria-hidden="true"
                       >
+                        {index + 1}
+                      </span>
 
-                        <span
-                          className={styles.lineNumber}
-                          aria-hidden="true"
-                        >
-                          {index + 1}
-                        </span>
-
-                        <code>{line || " "}</code>
-
-                      </div>
-
-                    ))}
-
+                      <code>{line || " "}</code>
+                    </div>
+                  ))}
                 </div>
 
                 <div className={styles.codeFooter}>
-
                   <span>CSS / LIVE OUTPUT</span>
 
-                  <span aria-live="polite">
+                  <span
+                    aria-live="polite"
+                    aria-atomic="true"
+                  >
                     {copyError
                       ? "Copy unavailable — select code manually."
                       : copied
                         ? "Copied to clipboard"
                         : "Ready to export"}
                   </span>
-
                 </div>
-
               </div>
-
             </div>
-
           </div>
-
         </div>
 
-        {/* ==================================
+        {/* ================================
             DEVELOPMENT CONCEPTS
-            ================================== */}
+            ================================ */}
 
         <div className={styles.concepts}>
-
           <div className={styles.conceptCard}>
-
-            <FiCode />
+            <FiCode aria-hidden="true" />
 
             <div>
               <strong>React State</strong>
+
               <span>REAL-TIME UPDATES</span>
             </div>
-
           </div>
 
           <div className={styles.conceptCard}>
-
-            <FiLayers />
+            <FiLayers aria-hidden="true" />
 
             <div>
               <strong>CSS Variables</strong>
+
               <span>DYNAMIC STYLING</span>
             </div>
-
           </div>
 
           <div className={styles.conceptCard}>
-
-            <FiSliders />
+            <FiSliders aria-hidden="true" />
 
             <div>
               <strong>3D Transforms</strong>
+
               <span>INTERACTIVE DESIGN</span>
             </div>
-
           </div>
-
         </div>
-
       </div>
-
     </section>
   );
 }

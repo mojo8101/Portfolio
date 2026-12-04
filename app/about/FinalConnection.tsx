@@ -1,32 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+
 import styles from "./FinalConnection.module.css";
 
 // ==========================================
-// PHASE 07 — THE FINAL CONNECTION
+// PHASE 08.8 — FINAL CONNECTION
+//
+// Optimized communication interface.
 //
 // Features:
-// - Animated digital signal core
-// - Interactive orbital rings
-// - Dynamic connection status
-// - JB logo integration
-// - Contact page navigation
+// - Viewport-controlled animations
+// - Browser visibility detection
+// - CSS-driven interaction effects
+// - Reduced mobile animation workload
+// - Accessible contact navigation
 // - Configurable social links
-// - Mobile responsiveness
-// - Keyboard accessibility
+// - Responsive Digital Nexus design
 // ==========================================
 
 
 // ==========================================
 // SOCIAL LINKS
 //
-// Replace the empty strings with your
-// actual profile URLs when they are ready.
+// Add your LinkedIn URL when it is ready.
 //
-// Empty links will not be displayed.
+// Empty URLs are automatically excluded.
 // ==========================================
 
 const socialLinks = [
@@ -42,12 +43,24 @@ const socialLinks = [
   },
 ];
 
+// Filter the links outside the component.
+//
+// This prevents unnecessary filtering
+// whenever the component renders.
+
+const availableSocialLinks = socialLinks.filter(
+  (social) => social.href.trim() !== "",
+);
+
 
 // ==========================================
-// SIGNAL BARS
+// SIGNAL BAR CONFIGURATION
 //
-// Each number controls the height of an
-// individual decorative signal bar.
+// Each number determines the height
+// of an individual decorative signal bar.
+//
+// Desktop displays all 19 bars.
+// Mobile displays 10 using CSS.
 // ==========================================
 
 const signalBars = [
@@ -61,42 +74,182 @@ const signalBars = [
 // ==========================================
 
 export default function FinalConnection() {
+  // References allow us to update animation
+  // settings directly without React state.
 
-  // Tracks mouse interaction with the contact button.
-  const [isHovered, setIsHovered] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
 
-  // Tracks keyboard interaction.
-  const [isFocused, setIsFocused] = useState(false);
+  const visualRef = useRef<HTMLDivElement>(null);
 
-  // Tracks touch and pointer interaction.
-  const [isPressed, setIsPressed] = useState(false);
-
-  // Tracks when the contact link is activated.
-  const [isConnecting, setIsConnecting] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
 
 
-  // The core activates when any interaction occurs.
-  const isActive =
-    isHovered ||
-    isFocused ||
-    isPressed ||
-    isConnecting;
+  // ========================================
+  // AUTOMATIC ANIMATION MANAGEMENT
+  //
+  // Animations only run when:
+  //
+  // 1. Their associated area is visible.
+  // 2. The browser tab is active.
+  // 3. Reduced motion is not enabled.
+  //
+  // Separate visibility observers allow
+  // the radar to pause independently from
+  // the contact content on mobile.
+  // ========================================
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    const visual = visualRef.current;
+    const content = contentRef.current;
+
+    if (!panel || !visual || !content) return;
+
+    let panelVisible = false;
+    let visualVisible = false;
+    let contentVisible = false;
+
+    const motionQuery = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
 
 
-  // ==========================================
-  // DYNAMIC CONNECTION STATUS
-  // ==========================================
+    // ======================================
+    // UPDATE CSS ANIMATION VARIABLES
+    //
+    // Updating CSS variables directly avoids
+    // unnecessary React component renders.
+    // ======================================
 
-  const connectionStatus = isConnecting
-    ? "CONNECTION INITIATED"
-    : isActive
-      ? "ESTABLISHING CONNECTION"
-      : "AWAITING CONNECTION";
+    function updatePlayback() {
+      const motionAllowed =
+        !document.hidden &&
+        !motionQuery.matches;
+
+      panel?.style.setProperty(
+        "--connection-animation-state",
+        motionAllowed && panelVisible
+          ? "running"
+          : "paused",
+      );
+
+      visual?.style.setProperty(
+        "--visual-animation-state",
+        motionAllowed && visualVisible
+          ? "running"
+          : "paused",
+      );
+
+      content?.style.setProperty(
+        "--content-animation-state",
+        motionAllowed && contentVisible
+          ? "running"
+          : "paused",
+      );
+    }
 
 
-  // ==========================================
+    // ======================================
+    // INTERSECTION OBSERVER
+    //
+    // Detects whether each individual
+    // interface area is inside the viewport.
+    // ======================================
+
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.target === panel) {
+                  panelVisible =
+                    entry.isIntersecting;
+                }
+
+                if (entry.target === visual) {
+                  visualVisible =
+                    entry.isIntersecting;
+                }
+
+                if (entry.target === content) {
+                  contentVisible =
+                    entry.isIntersecting;
+                }
+              });
+
+              updatePlayback();
+            },
+            {
+              threshold: 0,
+            },
+          )
+        : null;
+
+
+    // Observe each interface area separately.
+
+    if (observer) {
+      observer.observe(panel);
+      observer.observe(visual);
+      observer.observe(content);
+    } else {
+      // Fallback for browsers without
+      // IntersectionObserver support.
+
+      panelVisible = true;
+      visualVisible = true;
+      contentVisible = true;
+    }
+
+
+    // Detect when the visitor switches tabs.
+
+    document.addEventListener(
+      "visibilitychange",
+      updatePlayback,
+    );
+
+
+    // Detect changes to system animation
+    // accessibility preferences.
+
+    motionQuery.addEventListener(
+      "change",
+      updatePlayback,
+    );
+
+
+    // Establish the initial animation state.
+
+    updatePlayback();
+
+
+    // ======================================
+    // CLEANUP
+    //
+    // Prevents observers and event listeners
+    // from remaining active after navigation.
+    // ======================================
+
+    return () => {
+      observer?.disconnect();
+
+      document.removeEventListener(
+        "visibilitychange",
+        updatePlayback,
+      );
+
+      motionQuery.removeEventListener(
+        "change",
+        updatePlayback,
+      );
+    };
+  }, []);
+
+
+  // ========================================
   // SECTION INTERFACE
-  // ==========================================
+  // ========================================
 
   return (
     <section
@@ -104,7 +257,6 @@ export default function FinalConnection() {
       className={styles.section}
       aria-labelledby="connection-heading"
     >
-
       <div className={styles.container}>
 
         {/* ==================================
@@ -114,7 +266,11 @@ export default function FinalConnection() {
         <header className={styles.heading}>
 
           <div className={styles.sectionLabel}>
-            <span className={styles.labelLine} />
+            <span
+              className={styles.labelLine}
+              aria-hidden="true"
+            />
+
             06 / ESTABLISH A CONNECTION
           </div>
 
@@ -134,14 +290,17 @@ export default function FinalConnection() {
 
         {/* ==================================
             MAIN COMMUNICATION INTERFACE
+
+            CSS :has() detects interaction with
+            the contact button.
+
+            No React state is needed for hover,
+            focus, or pressed effects.
             ================================== */}
 
         <div
-          className={`
-            ${styles.connectionPanel}
-            ${isActive ? styles.activePanel : ""}
-            ${isConnecting ? styles.connectingPanel : ""}
-          `}
+          ref={panelRef}
+          className={styles.connectionPanel}
         >
 
           {/* Interface status bar */}
@@ -149,7 +308,11 @@ export default function FinalConnection() {
           <div className={styles.panelHeader}>
 
             <div className={styles.systemStatus}>
-              <span className={styles.statusDot} />
+              <span
+                className={styles.statusDot}
+                aria-hidden="true"
+              />
+
               CONNECTION INTERFACE
             </div>
 
@@ -170,9 +333,12 @@ export default function FinalConnection() {
                 LEFT — DIGITAL SIGNAL CORE
                 ============================== */}
 
-            <div className={styles.visualSection}>
+            <div
+              ref={visualRef}
+              className={styles.visualSection}
+            >
 
-              {/* Decorative interface coordinates */}
+              {/* Decorative coordinates */}
 
               <div
                 className={styles.visualMetadata}
@@ -204,9 +370,13 @@ export default function FinalConnection() {
 
                 {/* Crosshair lines */}
 
-                <div className={styles.crosshairHorizontal} />
+                <div
+                  className={styles.crosshairHorizontal}
+                />
 
-                <div className={styles.crosshairVertical} />
+                <div
+                  className={styles.crosshairVertical}
+                />
 
 
                 {/* Expanding signal pulses */}
@@ -249,7 +419,9 @@ export default function FinalConnection() {
 
                 <div className={styles.coreSphere}>
 
-                  <div className={styles.sphereReflection} />
+                  <div
+                    className={styles.sphereReflection}
+                  />
 
                   <div className={styles.logoWrapper}>
 
@@ -268,41 +440,71 @@ export default function FinalConnection() {
 
                 {/* Decorative radar markers */}
 
-                <span className={styles.markerTop}>N</span>
+                <span className={styles.markerTop}>
+                  N
+                </span>
 
-                <span className={styles.markerRight}>E</span>
+                <span className={styles.markerRight}>
+                  E
+                </span>
 
-                <span className={styles.markerBottom}>S</span>
+                <span className={styles.markerBottom}>
+                  S
+                </span>
 
-                <span className={styles.markerLeft}>W</span>
+                <span className={styles.markerLeft}>
+                  W
+                </span>
 
               </div>
 
 
               {/* ==============================
                   SIGNAL STATUS
+
+                  CSS controls which status is
+                  displayed during interaction.
+
+                  These messages are decorative
+                  rather than actual network
+                  connection notifications.
                   ============================== */}
 
-              <div className={styles.signalStatus}>
+              <div
+                className={styles.signalStatus}
+                aria-hidden="true"
+              >
 
                 <div className={styles.signalLabel}>
 
                   <span className={styles.statusDot} />
 
-                  {connectionStatus}
+                  <div className={styles.statusText}>
+
+                    <span className={styles.idleStatus}>
+                      AWAITING CONNECTION
+                    </span>
+
+                    <span className={styles.activeStatus}>
+                      ESTABLISHING CONNECTION
+                    </span>
+
+                    <span
+                      className={styles.connectingStatus}
+                    >
+                      CONNECTION INITIATED
+                    </span>
+
+                  </div>
 
                 </div>
 
 
                 {/* Animated decorative signal bars */}
 
-                <div
-                  className={styles.signalBars}
-                  aria-hidden="true"
-                >
+                <div className={styles.signalBars}>
 
                   {signalBars.map((height, index) => (
-
                     <span
                       key={index}
                       className={styles.signalBar}
@@ -311,7 +513,6 @@ export default function FinalConnection() {
                         animationDelay: `${index * 0.07}s`,
                       }}
                     />
-
                   ))}
 
                 </div>
@@ -329,7 +530,10 @@ export default function FinalConnection() {
                 RIGHT — CONNECTION CONTENT
                 ============================== */}
 
-            <div className={styles.contentSection}>
+            <div
+              ref={contentRef}
+              className={styles.contentSection}
+            >
 
               <div className={styles.contentLabel}>
                 THE NEXT CHAPTER
@@ -363,7 +567,10 @@ export default function FinalConnection() {
 
               <div className={styles.availability}>
 
-                <span className={styles.availabilityDot} />
+                <span
+                  className={styles.availabilityDot}
+                  aria-hidden="true"
+                />
 
                 <div>
 
@@ -383,29 +590,24 @@ export default function FinalConnection() {
               {/* ==============================
                   PRIMARY CONTACT BUTTON
 
-                  Next.js Link provides internal
-                  navigation to the contact page.
+                  Next.js Link handles navigation.
+
+                  CSS handles hover, keyboard,
+                  and touch interaction effects.
+
+                  Navigation is never delayed
+                  for decorative animations.
                   ============================== */}
 
               <Link
                 href="/contact"
                 className={styles.contactButton}
-
-                onMouseEnter={() => setIsHovered(true)}
-                onMouseLeave={() => setIsHovered(false)}
-
-                onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
-
-                onPointerDown={() => setIsPressed(true)}
-                onPointerUp={() => setIsPressed(false)}
-                onPointerLeave={() => setIsPressed(false)}
-                onPointerCancel={() => setIsPressed(false)}
-
-                onClick={() => setIsConnecting(true)}
               >
 
-                <span className={styles.buttonIcon}>
+                <span
+                  className={styles.buttonIcon}
+                  aria-hidden="true"
+                >
                   ◎
                 </span>
 
@@ -434,11 +636,10 @@ export default function FinalConnection() {
               {/* ==============================
                   SOCIAL CONNECTIONS
 
-                  Only displays links that have
-                  been given an actual URL.
+                  Only configured links appear.
                   ============================== */}
 
-              {socialLinks.some((social) => social.href) && (
+              {availableSocialLinks.length > 0 && (
 
                 <div className={styles.socialSection}>
 
@@ -448,33 +649,32 @@ export default function FinalConnection() {
 
                   <div className={styles.socialGrid}>
 
-                    {socialLinks
-                      .filter((social) => social.href)
-                      .map((social) => (
+                    {availableSocialLinks.map((social) => (
 
-                        <a
-                          key={social.name}
-                          href={social.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={styles.socialLink}
-                        >
+                      <a
+                        key={social.name}
+                        href={social.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.socialLink}
+                        aria-label={`${social.name} — opens in a new tab`}
+                      >
 
-                          <div>
+                        <div>
 
-                            <small>{social.label}</small>
+                          <small>{social.label}</small>
 
-                            <strong>{social.name}</strong>
+                          <strong>{social.name}</strong>
 
-                          </div>
+                        </div>
 
-                          <span aria-hidden="true">
-                            ↗
-                          </span>
+                        <span aria-hidden="true">
+                          ↗
+                        </span>
 
-                        </a>
+                      </a>
 
-                      ))}
+                    ))}
 
                   </div>
 
@@ -494,7 +694,11 @@ export default function FinalConnection() {
           <div className={styles.panelFooter}>
 
             <div className={styles.footerStatus}>
-              <span className={styles.statusDot} />
+              <span
+                className={styles.statusDot}
+                aria-hidden="true"
+              />
+
               CONNECTION READY
             </div>
 
@@ -517,7 +721,10 @@ export default function FinalConnection() {
 
         <div className={styles.signature}>
 
-          <div className={styles.signatureDivider}>
+          <div
+            className={styles.signatureDivider}
+            aria-hidden="true"
+          >
             <span />
             <span className={styles.dividerDiamond} />
             <span />
@@ -535,7 +742,7 @@ export default function FinalConnection() {
 
             <Image
               src="/images/logo.svg"
-              alt="JB"
+              alt=""
               width={56}
               height={56}
             />

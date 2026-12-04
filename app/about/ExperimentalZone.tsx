@@ -11,10 +11,88 @@ import {
 import styles from "./ExperimentalZone.module.css";
 
 // ==========================================
-// EXPERIMENT CARD
+// SHARED VISIBILITY OBSERVER
 //
-// Reusable container for all six experiments.
-// Keeps the gallery visually consistent.
+// Detects whether an experiment is visible,
+// whether the browser tab is active, and
+// whether reduced motion is enabled.
+//
+// Each experiment can independently manage
+// its animation using this helper.
+// ==========================================
+
+function observeAnimation(
+  element: HTMLElement,
+  onChange: (canAnimate: boolean) => void,
+) {
+  let visible = false;
+
+  const motionQuery = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
+
+  function update() {
+    onChange(
+      visible &&
+        !document.hidden &&
+        !motionQuery.matches,
+    );
+  }
+
+  const observer =
+    typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(
+          ([entry]) => {
+            visible = entry.isIntersecting;
+            update();
+          },
+          {
+            threshold: 0,
+          },
+        )
+      : null;
+
+  if (observer) {
+    observer.observe(element);
+  } else {
+    visible = true;
+  }
+
+  document.addEventListener(
+    "visibilitychange",
+    update,
+  );
+
+  motionQuery.addEventListener(
+    "change",
+    update,
+  );
+
+  update();
+
+  // Remove observers and event listeners
+  // when the experiment is unmounted.
+
+  return () => {
+    observer?.disconnect();
+
+    document.removeEventListener(
+      "visibilitychange",
+      update,
+    );
+
+    motionQuery.removeEventListener(
+      "change",
+      update,
+    );
+  };
+}
+
+// ==========================================
+// REUSABLE EXPERIMENT CARD
+//
+// Maintains a consistent appearance across
+// all six interactive experiments.
 // ==========================================
 
 type ExperimentCardProps = {
@@ -36,22 +114,27 @@ function ExperimentCard({
 }: ExperimentCardProps) {
   return (
     <article className={styles.card}>
-      {/* Experiment identification */}
       <div className={styles.cardHeader}>
         <span>EXP / {number}</span>
 
         <span className={styles.status}>
-          <span className={styles.statusDot} />
+          <span
+            className={styles.statusDot}
+            aria-hidden="true"
+          />
+
           INTERACTIVE
         </span>
       </div>
 
-      {/* Interactive experiment area */}
+      {/* Interactive experiment stage */}
+
       <div className={styles.stage}>
         {children}
       </div>
 
       {/* Experiment information */}
+
       <div className={styles.cardContent}>
         <span className={styles.category}>
           {category}
@@ -62,7 +145,10 @@ function ExperimentCard({
         <p>{description}</p>
 
         <div className={styles.technology}>
-          <span className={styles.codeIcon}>
+          <span
+            className={styles.codeIcon}
+            aria-hidden="true"
+          >
             {"</>"}
           </span>
 
@@ -76,26 +162,21 @@ function ExperimentCard({
 // ==========================================
 // EXPERIMENT 01 — MAGNETIC FIELD
 //
-// Uses requestAnimationFrame and linear
-// interpolation for smooth cursor tracking.
+// Preserves the smooth movement system
+// we previously developed.
 //
-// Updates the DOM directly to avoid unnecessary
-// React re-renders during mouse movement.
-//
-// Mobile compatible and respects reduced motion.
+// No React state updates are required
+// while the button follows the mouse.
 // ==========================================
 
 function MagneticField() {
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const areaRef = useRef<HTMLDivElement>(null);
 
-  const [activated, setActivated] = useState(false);
+  const buttonRef =
+    useRef<HTMLButtonElement>(null);
 
-  // ==========================================
-  // MOVEMENT REFERENCES
-  //
-  // Current = where the button currently is.
-  // Target = where the button wants to move.
-  // ==========================================
+  const [activated, setActivated] =
+    useState(false);
 
   const current = useRef({
     x: 0,
@@ -107,39 +188,49 @@ function MagneticField() {
     y: 0,
   });
 
-  const animationRef = useRef<number | null>(null);
+  const animationRef =
+    useRef<number | null>(null);
 
-  // ==========================================
-  // ANIMATION SETTINGS
-  // ==========================================
+  const canAnimate = useRef(false);
+
+  // Original movement settings.
+  // These preserve the existing feel.
 
   const attractionStrength = 0.45;
 
   const maxDistanceX = 75;
   const maxDistanceY = 55;
 
-  // ==========================================
-  // SMOOTH ANIMATION ENGINE
-  // ==========================================
+  // ========================================
+  // SMOOTH MOVEMENT ENGINE
+  // ========================================
 
   function startAnimation() {
-    // Prevent multiple animation loops from
-    // running at the same time.
-
-    if (animationRef.current !== null) return;
+    if (
+      animationRef.current !== null ||
+      !canAnimate.current ||
+      document.hidden
+    ) {
+      return;
+    }
 
     let previousTime = 0;
 
     function animate(time: number) {
+      animationRef.current = null;
+
       const button = buttonRef.current;
 
-      if (!button) {
-        animationRef.current = null;
+      if (
+        !button ||
+        !canAnimate.current ||
+        document.hidden
+      ) {
         return;
       }
 
-      // Normalize animation speed across
-      // different monitor refresh rates.
+      // Normalize movement across
+      // different display refresh rates.
 
       const delta = previousTime
         ? Math.min(time - previousTime, 50)
@@ -147,13 +238,10 @@ function MagneticField() {
 
       previousTime = time;
 
-      // Higher values create faster tracking.
-      // Lower values create softer movement.
+      // Original exponential smoothing.
 
-      const smoothing = 1 - Math.exp(-18 * delta / 1000);
-
-      // Linear interpolation:
-      // Gradually move toward the target position.
+      const smoothing =
+        1 - Math.exp((-18 * delta) / 1000);
 
       current.current.x +=
         (target.current.x - current.current.x) *
@@ -163,15 +251,13 @@ function MagneticField() {
         (target.current.y - current.current.y) *
         smoothing;
 
-      // Calculate the remaining distance.
-
       const distance = Math.hypot(
         target.current.x - current.current.x,
         target.current.y - current.current.y,
       );
 
-      // Stop the animation once the button
-      // has reached its destination.
+      // Stop requesting frames once
+      // the destination has been reached.
 
       if (distance < 0.05) {
         current.current = {
@@ -186,12 +272,8 @@ function MagneticField() {
           )
         `;
 
-        animationRef.current = null;
-
         return;
       }
-
-      // Apply movement directly to the button.
 
       button.style.transform = `
         translate3d(
@@ -201,8 +283,6 @@ function MagneticField() {
         )
       `;
 
-      // Continue on the next animation frame.
-
       animationRef.current =
         requestAnimationFrame(animate);
     }
@@ -211,67 +291,58 @@ function MagneticField() {
       requestAnimationFrame(animate);
   }
 
-  // ==========================================
+  // ========================================
   // POINTER TRACKING
-  // ==========================================
+  // ========================================
 
   function handlePointerMove(
     event: PointerEvent<HTMLDivElement>,
   ) {
-    // Disable magnetic movement on touchscreens
-    // so it does not interfere with scrolling.
-
-    if (event.pointerType !== "mouse") return;
-
-    // Respect accessibility preferences.
+    // Touchscreens retain normal scrolling.
 
     if (
-      window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches
+      event.pointerType !== "mouse" ||
+      !canAnimate.current
     ) {
-      resetPosition();
       return;
     }
 
-    // Measure the stationary experiment area,
-    // NOT the moving button.
-    //
-    // This prevents unstable position calculations.
+    // Measure the stationary container
+    // instead of the moving button.
 
     const bounds =
       event.currentTarget.getBoundingClientRect();
 
-    const centerX = bounds.left + bounds.width / 2;
-    const centerY = bounds.top + bounds.height / 2;
+    const centerX =
+      bounds.left + bounds.width / 2;
 
-    // Calculate the mouse position relative
-    // to the center of the magnetic field.
+    const centerY =
+      bounds.top + bounds.height / 2;
 
     const mouseX = event.clientX - centerX;
     const mouseY = event.clientY - centerY;
 
-    // Use a soft movement limit instead of
-    // abruptly stopping at a hard boundary.
+    // Soft movement boundaries prevent
+    // abrupt stops and jumpy behavior.
 
     target.current = {
       x:
         Math.tanh(
-          (mouseX * attractionStrength) / maxDistanceX,
+          (mouseX * attractionStrength) /
+            maxDistanceX,
         ) * maxDistanceX,
 
       y:
         Math.tanh(
-          (mouseY * attractionStrength) / maxDistanceY,
+          (mouseY * attractionStrength) /
+            maxDistanceY,
         ) * maxDistanceY,
     };
 
     startAnimation();
   }
 
-  // ==========================================
-  // RETURN TO CENTER
-  // ==========================================
+  // Return smoothly to the center.
 
   function resetPosition() {
     target.current = {
@@ -279,67 +350,87 @@ function MagneticField() {
       y: 0,
     };
 
-    // Immediately reset for reduced-motion users.
+    startAnimation();
+  }
 
-    if (
-      window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches
-    ) {
+  // ========================================
+  // VISIBILITY AND CLEANUP
+  // ========================================
+
+  useEffect(() => {
+    const area = areaRef.current;
+    const button = buttonRef.current;
+
+    if (!area || !button) return;
+
+    function resetImmediately() {
       if (animationRef.current !== null) {
-        cancelAnimationFrame(animationRef.current);
+        cancelAnimationFrame(
+          animationRef.current,
+        );
+
         animationRef.current = null;
       }
 
       current.current = { x: 0, y: 0 };
+      target.current = { x: 0, y: 0 };
 
-      if (buttonRef.current) {
-        buttonRef.current.style.transform =
+      if (button) {
+        button.style.transform =
           "translate3d(0, 0, 0)";
       }
-
-      return;
     }
 
-    // Smoothly return to the original position.
+    const cleanup = observeAnimation(
+      area,
+      (allowed) => {
+        canAnimate.current = allowed;
 
-    startAnimation();
-  }
+        if (!allowed) {
+          resetImmediately();
+        }
+      },
+    );
 
-  // ==========================================
-  // ANIMATION CLEANUP
-  //
-  // Prevents animation loops from continuing
-  // after leaving the About Me page.
-  // ==========================================
+    window.addEventListener(
+      "blur",
+      resetImmediately,
+    );
 
-  useEffect(() => {
     return () => {
-      if (animationRef.current !== null) {
-        cancelAnimationFrame(animationRef.current);
-        animationRef.current = null;
-      }
+      cleanup();
+
+      window.removeEventListener(
+        "blur",
+        resetImmediately,
+      );
+
+      resetImmediately();
     };
   }, []);
 
-  // ==========================================
-  // MAGNETIC FIELD INTERFACE
-  // ==========================================
-
   return (
     <div
+      ref={areaRef}
       className={styles.magneticArea}
       onPointerMove={handlePointerMove}
       onPointerLeave={resetPosition}
       onPointerCancel={resetPosition}
     >
-      {/* Decorative magnetic field rings */}
+      <div
+        className={styles.magneticRingOne}
+        aria-hidden="true"
+      />
 
-      <div className={styles.magneticRingOne} />
-      <div className={styles.magneticRingTwo} />
-      <div className={styles.magneticRingThree} />
+      <div
+        className={styles.magneticRingTwo}
+        aria-hidden="true"
+      />
 
-      {/* Interactive magnetic button */}
+      <div
+        className={styles.magneticRingThree}
+        aria-hidden="true"
+      />
 
       <button
         ref={buttonRef}
@@ -353,8 +444,6 @@ function MagneticField() {
         {activated ? "FIELD ACTIVE" : "ATTRACT"}
       </button>
 
-      {/* Desktop and mobile instructions */}
-
       <span className={styles.stageHint}>
         MOVE OR TAP TO INTERACT
       </span>
@@ -365,11 +454,15 @@ function MagneticField() {
 // ==========================================
 // EXPERIMENT 02 — PARTICLE ENGINE
 //
-// Uses the HTML Canvas API to draw particles
-// and connections between nearby particles.
+// PERFORMANCE IMPROVEMENTS:
 //
-// requestAnimationFrame creates the animation.
-// ResizeObserver maintains mobile compatibility.
+// - No animation frames while paused.
+// - Preserves existing particle positions.
+// - Automatically pauses off-screen.
+// - Reduced mobile rendering resolution.
+// - Batched particle drawing.
+// - Squared-distance calculations.
+// - Time-based movement.
 // ==========================================
 
 type Particle = {
@@ -379,15 +472,52 @@ type Particle = {
   vy: number;
 };
 
+const PARTICLE_CONFIG = {
+  desktopCount: 36,
+  mobileCount: 24,
+
+  connectionDistance: 75,
+  pointerDistance: 65,
+
+  speed: 0.65,
+  repulsion: 1.5,
+
+  desktopDPR: 1.5,
+  mobileDPR: 1.25,
+
+  desktopFPS: 60,
+  mobileFPS: 30,
+
+  radius: 2,
+};
+
 function ParticleEngine() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const canvasRef =
+    useRef<HTMLCanvasElement>(null);
 
   const pointer = useRef({
     x: -1000,
     y: -1000,
   });
 
-  const [running, setRunning] = useState(true);
+  const [running, setRunning] =
+    useState(true);
+
+  // References allow the animation engine
+  // to remain independent of React renders.
+
+  const runningRef = useRef(true);
+
+  const playbackRef = useRef<
+    (() => void) | null
+  >(null);
+
+  // ========================================
+  // PARTICLE ANIMATION ENGINE
+  //
+  // This effect initializes only once.
+  // Pausing no longer recreates particles.
+  // ========================================
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -400,166 +530,502 @@ function ParticleEngine() {
 
     let width = 0;
     let height = 0;
-    let frame = 0;
+
+    let frame: number | null = null;
+
+    let lastFrameTime = 0;
+    let accumulatedTime = 0;
+
+    let canAnimate = false;
 
     let particles: Particle[] = [];
 
-    const motionPreference = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
+    const mobileQuery = window.matchMedia(
+      "(max-width: 640px), (pointer: coarse)",
     );
 
-    // Resize the canvas without making it blurry
-    // on high-resolution mobile screens.
-    function resize() {
-      if (!canvas || !ctx) return;
+    // Squared distances avoid unnecessary
+    // square-root calculations.
 
-      const bounds = canvas.getBoundingClientRect();
+    const connectionDistanceSquared =
+      PARTICLE_CONFIG.connectionDistance ** 2;
 
-      width = bounds.width;
-      height = bounds.height;
+    const pointerDistanceSquared =
+      PARTICLE_CONFIG.pointerDistance ** 2;
 
-      const dpr = Math.min(
-        window.devicePixelRatio || 1,
-        2,
-      );
+    // ======================================
+    // CREATE INDIVIDUAL PARTICLES
+    // ======================================
 
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+    function createParticle(): Particle {
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
 
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        vx:
+          (Math.random() - 0.5) *
+          PARTICLE_CONFIG.speed,
 
-      // Fewer particles on smaller screens.
-      const count = width < 350 ? 24 : 36;
-
-      particles = Array.from(
-        { length: count },
-        () => ({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.65,
-          vy: (Math.random() - 0.5) * 0.65,
-        }),
-      );
-
-      draw();
+        vy:
+          (Math.random() - 0.5) *
+          PARTICLE_CONFIG.speed,
+      };
     }
 
-    // Draw particles and connecting lines.
-    function draw() {
+    // ======================================
+    // DRAW PARTICLE CONNECTIONS
+    // ======================================
+
+    function drawConnections() {
       if (!ctx) return;
 
-      ctx.clearRect(0, 0, width, height);
+      ctx.lineWidth = 1;
 
-      particles.forEach((particle, index) => {
-        ctx.beginPath();
+      for (
+        let i = 0;
+        i < particles.length;
+        i++
+      ) {
+        const particle = particles[i];
+
+        for (
+          let j = i + 1;
+          j < particles.length;
+          j++
+        ) {
+          const other = particles[j];
+
+          const dx = particle.x - other.x;
+          const dy = particle.y - other.y;
+
+          const distanceSquared =
+            dx * dx + dy * dy;
+
+          // Only calculate the actual distance
+          // when particles are close enough.
+
+          if (
+            distanceSquared >=
+            connectionDistanceSquared
+          ) {
+            continue;
+          }
+
+          const distance =
+            Math.sqrt(distanceSquared);
+
+          const opacity =
+            (1 -
+              distance /
+                PARTICLE_CONFIG.connectionDistance) *
+            0.35;
+
+          ctx.beginPath();
+
+          ctx.moveTo(
+            particle.x,
+            particle.y,
+          );
+
+          ctx.lineTo(
+            other.x,
+            other.y,
+          );
+
+          ctx.strokeStyle =
+            `rgba(45, 212, 191, ${opacity})`;
+
+          ctx.stroke();
+        }
+      }
+    }
+
+    // ======================================
+    // DRAW ALL PARTICLES IN ONE PATH
+    //
+    // Instead of calling fill() for every
+    // particle, draw them together.
+    // ======================================
+
+    function drawParticles() {
+      if (!ctx) return;
+
+      ctx.beginPath();
+
+      for (const particle of particles) {
+        ctx.moveTo(
+          particle.x +
+            PARTICLE_CONFIG.radius,
+          particle.y,
+        );
 
         ctx.arc(
           particle.x,
           particle.y,
-          2,
+          PARTICLE_CONFIG.radius,
           0,
           Math.PI * 2,
         );
+      }
 
-        ctx.fillStyle = "#2dd4bf";
-        ctx.fill();
+      ctx.fillStyle = "#2dd4bf";
 
-        // Connect particles that are close together.
-        for (
-          let i = index + 1;
-          i < particles.length;
-          i++
-        ) {
-          const other = particles[i];
-
-          const distance = Math.hypot(
-            particle.x - other.x,
-            particle.y - other.y,
-          );
-
-          if (distance < 75) {
-            ctx.beginPath();
-
-            ctx.moveTo(particle.x, particle.y);
-            ctx.lineTo(other.x, other.y);
-
-            ctx.strokeStyle =
-              `rgba(45, 212, 191, ${
-                (1 - distance / 75) * 0.35
-              })`;
-
-            ctx.stroke();
-          }
-        }
-      });
+      ctx.fill();
     }
 
-    function animate() {
-      if (running && !motionPreference.matches) {
-        particles.forEach((particle) => {
-          // Calculate distance from the pointer.
-          const dx = particle.x - pointer.current.x;
-          const dy = particle.y - pointer.current.y;
+    function draw() {
+      if (!ctx || !width || !height) return;
 
-          const distance = Math.hypot(dx, dy);
+      ctx.clearRect(
+        0,
+        0,
+        width,
+        height,
+      );
 
-          // Repel nearby particles.
-          if (distance < 65 && distance > 0) {
-            particle.x +=
-              (dx / distance) * 1.5;
+      drawConnections();
+      drawParticles();
+    }
 
-            particle.y +=
-              (dy / distance) * 1.5;
-          }
+    // ======================================
+    // RESPONSIVE CANVAS RESIZING
+    //
+    // Preserve existing particle positions
+    // instead of generating a new network
+    // whenever the screen changes size.
+    // ======================================
 
-          particle.x += particle.vx;
-          particle.y += particle.vy;
+    function resize() {
+      if (!canvas || !ctx) return;
 
-          // Bounce off canvas boundaries.
-          if (particle.x < 0 || particle.x > width) {
-            particle.vx *= -1;
-          }
+      const bounds =
+        canvas.getBoundingClientRect();
 
-          if (particle.y < 0 || particle.y > height) {
-            particle.vy *= -1;
-          }
+      if (!bounds.width || !bounds.height) {
+        return;
+      }
 
-          particle.x = Math.max(
-            0,
-            Math.min(width, particle.x),
-          );
+      const previousWidth = width;
+      const previousHeight = height;
 
-          particle.y = Math.max(
-            0,
-            Math.min(height, particle.y),
-          );
-        });
+      width = bounds.width;
+      height = bounds.height;
 
+      const maximumDPR = mobileQuery.matches
+        ? PARTICLE_CONFIG.mobileDPR
+        : PARTICLE_CONFIG.desktopDPR;
+
+      const dpr = Math.min(
+        window.devicePixelRatio || 1,
+        maximumDPR,
+      );
+
+      const pixelWidth = Math.round(
+        width * dpr,
+      );
+
+      const pixelHeight = Math.round(
+        height * dpr,
+      );
+
+      // Only resize the drawing buffer
+      // when its dimensions actually change.
+
+      if (canvas.width !== pixelWidth) {
+        canvas.width = pixelWidth;
+      }
+
+      if (canvas.height !== pixelHeight) {
+        canvas.height = pixelHeight;
+      }
+
+      ctx.setTransform(
+        pixelWidth / width,
+        0,
+        0,
+        pixelHeight / height,
+        0,
+        0,
+      );
+
+      // Scale existing particle positions
+      // to match the resized canvas.
+
+      if (previousWidth && previousHeight) {
+        for (const particle of particles) {
+          particle.x *=
+            width / previousWidth;
+
+          particle.y *=
+            height / previousHeight;
+        }
+      }
+
+      const count =
+        mobileQuery.matches || width < 350
+          ? PARTICLE_CONFIG.mobileCount
+          : PARTICLE_CONFIG.desktopCount;
+
+      // Add or remove particles only
+      // when the required count changes.
+
+      while (particles.length < count) {
+        particles.push(createParticle());
+      }
+
+      if (particles.length > count) {
+        particles.length = count;
+      }
+
+      draw();
+    }
+
+    // ======================================
+    // UPDATE PARTICLE PHYSICS
+    // ======================================
+
+    function updateParticles(delta: number) {
+      for (const particle of particles) {
+        const dx =
+          particle.x - pointer.current.x;
+
+        const dy =
+          particle.y - pointer.current.y;
+
+        const distanceSquared =
+          dx * dx + dy * dy;
+
+        // Repel particles near the pointer.
+
+        if (
+          distanceSquared <
+            pointerDistanceSquared &&
+          distanceSquared > 0
+        ) {
+          const distance =
+            Math.sqrt(distanceSquared);
+
+          particle.x +=
+            (dx / distance) *
+            PARTICLE_CONFIG.repulsion *
+            delta;
+
+          particle.y +=
+            (dy / distance) *
+            PARTICLE_CONFIG.repulsion *
+            delta;
+        }
+
+        // Time-based movement keeps particle
+        // speed consistent at different FPS.
+
+        particle.x += particle.vx * delta;
+        particle.y += particle.vy * delta;
+
+        // Bounce off the canvas boundaries.
+
+        if (particle.x < 0) {
+          particle.x = 0;
+
+          particle.vx =
+            Math.abs(particle.vx);
+        } else if (particle.x > width) {
+          particle.x = width;
+
+          particle.vx =
+            -Math.abs(particle.vx);
+        }
+
+        if (particle.y < 0) {
+          particle.y = 0;
+
+          particle.vy =
+            Math.abs(particle.vy);
+        } else if (particle.y > height) {
+          particle.y = height;
+
+          particle.vy =
+            -Math.abs(particle.vy);
+        }
+      }
+    }
+
+    // ======================================
+    // FRAME-RATE CONTROL
+    //
+    // Desktop targets 60 FPS.
+    // Mobile targets 30 FPS.
+    //
+    // Accumulated time helps maintain
+    // consistent movement across displays.
+    // ======================================
+
+    function animate(timestamp: number) {
+      frame = null;
+
+      if (
+        !runningRef.current ||
+        !canAnimate ||
+        document.hidden
+      ) {
+        return;
+      }
+
+      const fps = mobileQuery.matches
+        ? PARTICLE_CONFIG.mobileFPS
+        : PARTICLE_CONFIG.desktopFPS;
+
+      const interval = 1000 / fps;
+
+      if (!lastFrameTime) {
+        lastFrameTime = timestamp;
+      }
+
+      const elapsed = Math.min(
+        timestamp - lastFrameTime,
+        50,
+      );
+
+      lastFrameTime = timestamp;
+
+      accumulatedTime += elapsed;
+
+      if (
+        accumulatedTime >= interval - 0.5
+      ) {
+        const delta = Math.min(
+          accumulatedTime / (1000 / 60),
+          3,
+        );
+
+        accumulatedTime = 0;
+
+        updateParticles(delta);
         draw();
       }
 
-      frame = requestAnimationFrame(animate);
+      frame = requestAnimationFrame(
+        animate,
+      );
     }
 
-    const observer = new ResizeObserver(resize);
+    // ======================================
+    // START AND STOP ANIMATION
+    // ======================================
 
-    observer.observe(canvas);
+    function stopAnimation() {
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+
+        frame = null;
+      }
+
+      lastFrameTime = 0;
+      accumulatedTime = 0;
+    }
+
+    function updatePlayback() {
+      if (
+        !runningRef.current ||
+        !canAnimate ||
+        document.hidden
+      ) {
+        stopAnimation();
+
+        pointer.current = {
+          x: -1000,
+          y: -1000,
+        };
+
+        return;
+      }
+
+      // Prevent duplicate animation loops.
+
+      if (frame === null) {
+        frame = requestAnimationFrame(
+          animate,
+        );
+      }
+    }
+
+    playbackRef.current = updatePlayback;
+
+    // Automatically manage visibility.
+
+    const cleanupVisibility =
+      observeAnimation(
+        canvas,
+        (allowed) => {
+          canAnimate = allowed;
+
+          updatePlayback();
+        },
+      );
+
+    // Responsive canvas sizing.
+
+    const resizeObserver =
+      new ResizeObserver(resize);
+
+    resizeObserver.observe(canvas);
+
+    mobileQuery.addEventListener(
+      "change",
+      resize,
+    );
 
     resize();
 
-    frame = requestAnimationFrame(animate);
+    // ======================================
+    // CLEANUP
+    // ======================================
 
-    // Cleanup prevents memory leaks when
-    // navigating away from the About page.
     return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
+      stopAnimation();
+
+      cleanupVisibility();
+
+      resizeObserver.disconnect();
+
+      mobileQuery.removeEventListener(
+        "change",
+        resize,
+      );
+
+      playbackRef.current = null;
+
+      particles = [];
     };
-  }, [running]);
+  }, []);
+
+  // ========================================
+  // PAUSE AND RESUME
+  //
+  // Updates the animation engine without
+  // destroying the canvas or its particles.
+  // ========================================
+
+  function togglePlayback() {
+    const nextRunning =
+      !runningRef.current;
+
+    runningRef.current = nextRunning;
+
+    setRunning(nextRunning);
+
+    playbackRef.current?.();
+  }
+
+  // ========================================
+  // POINTER INTERACTION
+  // ========================================
 
   function handlePointerMove(
     event: PointerEvent<HTMLCanvasElement>,
   ) {
+    if (!runningRef.current) return;
+
     const bounds =
       event.currentTarget.getBoundingClientRect();
 
@@ -581,7 +1047,7 @@ function ParticleEngine() {
       <canvas
         ref={canvasRef}
         className={styles.particleCanvas}
-        aria-label="Animated interactive particle network"
+        aria-label="Interactive particle network"
         onPointerMove={handlePointerMove}
         onPointerDown={handlePointerMove}
         onPointerLeave={clearPointer}
@@ -592,7 +1058,7 @@ function ParticleEngine() {
       <button
         type="button"
         className={styles.smallButton}
-        onClick={() => setRunning(!running)}
+        onClick={togglePlayback}
       >
         {running ? "Ⅱ Pause" : "▷ Resume"}
       </button>
@@ -603,52 +1069,85 @@ function ParticleEngine() {
 // ==========================================
 // EXPERIMENT 03 — TYPOGRAPHY ENGINE
 //
-// React state controls which animation
-// is applied to the displayed text.
+// CSS handles the animations.
+//
+// IntersectionObserver pauses the animation
+// when the experiment is outside the viewport.
 // ==========================================
 
-function TypographyEngine() {
-  const effects = [
-    "Pulse",
-    "Wave",
-    "Glitch",
-  ] as const;
+const typographyEffects = [
+  "Pulse",
+  "Wave",
+  "Glitch",
+] as const;
 
-  type Effect = (typeof effects)[number];
+type TypographyEffect =
+  (typeof typographyEffects)[number];
+
+function TypographyEngine() {
+  const areaRef =
+    useRef<HTMLDivElement>(null);
 
   const [effect, setEffect] =
-    useState<Effect>("Wave");
+    useState<TypographyEffect>("Wave");
+
+  useEffect(() => {
+    const area = areaRef.current;
+
+    if (!area) return;
+
+    return observeAnimation(
+      area,
+      (allowed) => {
+        area.style.setProperty(
+          "--experiment-animation-state",
+          allowed ? "running" : "paused",
+        );
+      },
+    );
+  }, []);
 
   return (
-    <div className={styles.typographyArea}>
+    <div
+      ref={areaRef}
+      className={styles.typographyArea}
+    >
       <div
+        aria-label="Create"
         className={`
           ${styles.experimentalText}
           ${styles[effect.toLowerCase()]}
         `}
       >
-        {"CREATE".split("").map((letter, index) => (
-          <span
-            key={index}
-            style={{
-              animationDelay: `${index * 0.09}s`,
-            }}
-          >
-            {letter}
-          </span>
-        ))}
+        {"CREATE".split("").map(
+          (letter, index) => (
+            <span
+              key={index}
+              aria-hidden="true"
+              style={{
+                animationDelay:
+                  `${index * 0.09}s`,
+              }}
+            >
+              {letter}
+            </span>
+          ),
+        )}
       </div>
 
-      {/* Animation selection buttons */}
       <div className={styles.controlRow}>
-        {effects.map((item) => (
+        {typographyEffects.map((item) => (
           <button
             key={item}
             type="button"
             aria-pressed={effect === item}
             className={`
               ${styles.controlButton}
-              ${effect === item ? styles.selected : ""}
+              ${
+                effect === item
+                  ? styles.selected
+                  : ""
+              }
             `}
             onClick={() => setEffect(item)}
           >
@@ -665,36 +1164,66 @@ function TypographyEngine() {
 //
 // Simulates gravity, velocity, and bouncing.
 //
-// The animation only runs while the object
-// is moving, reducing unnecessary processing.
+// PERFORMANCE:
+//
+// Chamber dimensions are measured once
+// before launching instead of every frame.
+//
+// The simulation stops when the ball settles,
+// leaves the viewport, or the tab is hidden.
 // ==========================================
 
 function GravitySandbox() {
-  const ballRef = useRef<HTMLDivElement>(null);
+  const ballRef =
+    useRef<HTMLDivElement>(null);
 
-  const areaRef = useRef<HTMLDivElement>(null);
+  const areaRef =
+    useRef<HTMLDivElement>(null);
 
-  const animationRef = useRef<number | null>(null);
+  const animationRef =
+    useRef<number | null>(null);
+
+  const canAnimate = useRef(false);
+
+  const [reducedMotion, setReducedMotion] =
+    useState(false);
+
+  // ========================================
+  // LAUNCH THE BALL
+  // ========================================
 
   function launchBall() {
     const ball = ballRef.current;
     const area = areaRef.current;
 
-    if (!ball || !area) return;
-
     if (
-      window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches
+      !ball ||
+      !area ||
+      !canAnimate.current ||
+      document.hidden
     ) {
       return;
     }
 
-    // Stop the previous animation before
-    // launching the ball again.
+    // Cancel any previous simulation.
+
     if (animationRef.current !== null) {
-      cancelAnimationFrame(animationRef.current);
+      cancelAnimationFrame(
+        animationRef.current,
+      );
+
+      animationRef.current = null;
     }
+
+    // Measure the chamber once.
+    // Avoid layout measurements every frame.
+
+    const ceiling = Math.max(
+      0,
+      area.clientHeight - ball.offsetHeight,
+    );
+
+    if (!ceiling) return;
 
     let position = 0;
     let velocity = -12;
@@ -704,45 +1233,81 @@ function GravitySandbox() {
 
     let previousTime = 0;
 
-    function animate(time: number) {
-      if (!ball || !area) return;
+    // Return to the starting position.
 
-      // Normalize movement across refresh rates.
+    ball.style.transform =
+      "translate3d(0, 0, 0)";
+
+    // Only request a dedicated rendering
+    // layer while the ball is moving.
+
+    ball.style.willChange = "transform";
+
+    function animate(time: number) {
+      animationRef.current = null;
+
+      if (
+        !ball ||
+        !canAnimate.current ||
+        document.hidden
+      ) {
+        if (ball) {
+          ball.style.transform =
+            "translate3d(0, 0, 0)";
+
+          ball.style.willChange = "auto";
+        }
+
+        return;
+      }
+
       const delta = previousTime
-        ? Math.min((time - previousTime) / 16.67, 2)
+        ? Math.min(
+            (time - previousTime) / 16.67,
+            2,
+          )
         : 1;
 
       previousTime = time;
 
+      // Update velocity and position.
+
       velocity += gravity * delta;
+
       position += velocity * delta;
 
-      // Prevent the ball from leaving the stage.
-      const ceiling = Math.max(
-        0,
-        area.clientHeight - ball.offsetHeight,
-      );
+      // Bounce against the ceiling.
 
       if (position < -ceiling) {
         position = -ceiling;
-        velocity = Math.abs(velocity) * bounce;
+
+        velocity =
+          Math.abs(velocity) * bounce;
       }
 
-      // Simulate impact with the floor.
+      // Bounce against the floor.
+
       if (position >= 0) {
         position = 0;
-        velocity = -Math.abs(velocity) * bounce;
 
-        // Stop once the bounce becomes negligible.
+        velocity =
+          -Math.abs(velocity) * bounce;
+
+        // Stop when the remaining movement
+        // is too small to be noticeable.
+
         if (Math.abs(velocity) < 0.8) {
-          ball.style.transform = "translateY(0)";
-          animationRef.current = null;
+          ball.style.transform =
+            "translate3d(0, 0, 0)";
+
+          ball.style.willChange = "auto";
+
           return;
         }
       }
 
       ball.style.transform =
-        `translateY(${position}px)`;
+        `translate3d(0, ${position}px, 0)`;
 
       animationRef.current =
         requestAnimationFrame(animate);
@@ -752,12 +1317,84 @@ function GravitySandbox() {
       requestAnimationFrame(animate);
   }
 
-  // Cleanup when the component unmounts.
+  // ========================================
+  // VISIBILITY AND MOTION PREFERENCES
+  // ========================================
+
   useEffect(() => {
-    return () => {
+    const area = areaRef.current;
+    const ball = ballRef.current;
+
+    if (!area || !ball) return;
+
+    const motionQuery = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+
+    function updateMotionPreference() {
+      setReducedMotion(
+        motionQuery.matches,
+      );
+    }
+
+    function stopSimulation() {
       if (animationRef.current !== null) {
-        cancelAnimationFrame(animationRef.current);
+        cancelAnimationFrame(
+          animationRef.current,
+        );
+
+        animationRef.current = null;
       }
+
+      if (ball) {
+        ball.style.transform =
+          "translate3d(0, 0, 0)";
+
+        ball.style.willChange = "auto";
+      }
+    }
+
+    const cleanup = observeAnimation(
+      area,
+      (allowed) => {
+        canAnimate.current = allowed;
+
+        if (!allowed) {
+          stopSimulation();
+        }
+      },
+    );
+
+    updateMotionPreference();
+
+    motionQuery.addEventListener(
+      "change",
+      updateMotionPreference,
+    );
+
+    // Reset if the chamber changes size
+    // during an active simulation.
+
+    const resizeObserver =
+      new ResizeObserver(() => {
+        if (animationRef.current !== null) {
+          stopSimulation();
+        }
+      });
+
+    resizeObserver.observe(area);
+
+    return () => {
+      cleanup();
+
+      resizeObserver.disconnect();
+
+      motionQuery.removeEventListener(
+        "change",
+        updateMotionPreference,
+      );
+
+      stopSimulation();
     };
   }, []);
 
@@ -770,17 +1407,24 @@ function GravitySandbox() {
         <div
           ref={ballRef}
           className={styles.gravityBall}
+          aria-hidden="true"
         />
 
-        <div className={styles.gravityFloor} />
+        <div
+          className={styles.gravityFloor}
+          aria-hidden="true"
+        />
       </div>
 
       <button
         type="button"
         className={styles.smallButton}
         onClick={launchBall}
+        disabled={reducedMotion}
       >
-        ↑ Launch Object
+        {reducedMotion
+          ? "Motion Disabled"
+          : "↑ Launch Object"}
       </button>
     </div>
   );
@@ -789,30 +1433,38 @@ function GravitySandbox() {
 // ==========================================
 // EXPERIMENT 05 — SPATIAL GEOMETRY
 //
-// Creates a cube using six individual faces.
+// This experiment already performs well.
 //
-// Buttons control the cube's rotation.
-// Works with both mouse and touch input.
+// It only updates when a visitor presses
+// one of the rotation controls.
+//
+// No continuous animation loop is needed.
 // ==========================================
 
-function SpatialGeometry() {
-  const [rotation, setRotation] = useState({
-    x: -25,
-    y: 35,
-  });
+const cubeFaces = [
+  "front",
+  "back",
+  "left",
+  "right",
+  "top",
+  "bottom",
+];
 
-  const faces = [
-    "front",
-    "back",
-    "left",
-    "right",
-    "top",
-    "bottom",
-  ];
+const defaultRotation = {
+  x: -25,
+  y: 35,
+};
+
+function SpatialGeometry() {
+  const [rotation, setRotation] =
+    useState(defaultRotation);
 
   return (
     <div className={styles.geometryArea}>
-      <div className={styles.cubeScene}>
+      <div
+        className={styles.cubeScene}
+        aria-hidden="true"
+      >
         <div
           className={styles.cube}
           style={{
@@ -822,7 +1474,7 @@ function SpatialGeometry() {
             `,
           }}
         >
-          {faces.map((face, index) => (
+          {cubeFaces.map((face, index) => (
             <div
               key={face}
               className={`
@@ -867,11 +1519,11 @@ function SpatialGeometry() {
 
         <button
           type="button"
+          aria-label="Reset cube rotation"
           className={styles.controlButton}
           onClick={() =>
             setRotation({
-              x: -25,
-              y: 35,
+              ...defaultRotation,
             })
           }
         >
@@ -899,26 +1551,31 @@ function SpatialGeometry() {
 // ==========================================
 // EXPERIMENT 06 — INTERFACE MORPHING
 //
-// Demonstrates how React state can change
-// the geometry of a component while CSS
-// handles smooth transitions.
+// CSS handles the shape transitions.
+//
+// React only updates when a visitor selects
+// a different shape.
+//
+// No continuous animation is required.
 // ==========================================
 
+const interfaceShapes = [
+  "Circle",
+  "Square",
+  "Pill",
+] as const;
+
+type InterfaceShape =
+  (typeof interfaceShapes)[number];
+
 function InterfaceMorphing() {
-  const shapes = [
-    "Circle",
-    "Square",
-    "Pill",
-  ] as const;
-
-  type Shape = (typeof shapes)[number];
-
   const [shape, setShape] =
-    useState<Shape>("Circle");
+    useState<InterfaceShape>("Circle");
 
   return (
     <div className={styles.morphArea}>
       <div
+        aria-hidden="true"
         className={`
           ${styles.morphObject}
           ${styles[shape.toLowerCase()]}
@@ -928,14 +1585,18 @@ function InterfaceMorphing() {
       </div>
 
       <div className={styles.controlRow}>
-        {shapes.map((item) => (
+        {interfaceShapes.map((item) => (
           <button
             key={item}
             type="button"
             aria-pressed={shape === item}
             className={`
               ${styles.controlButton}
-              ${shape === item ? styles.selected : ""}
+              ${
+                shape === item
+                  ? styles.selected
+                  : ""
+              }
             `}
             onClick={() => setShape(item)}
           >
@@ -948,10 +1609,10 @@ function InterfaceMorphing() {
 }
 
 // ==========================================
-// MAIN EXPERIMENTAL ZONE SECTION
+// MAIN EXPERIMENTAL ZONE
 //
-// Combines all six experiments into a
-// responsive gallery.
+// Combines all six independent experiments
+// into the original responsive gallery.
 // ==========================================
 
 export default function ExperimentalZone() {
@@ -962,11 +1623,12 @@ export default function ExperimentalZone() {
       aria-labelledby="experiments-heading"
     >
       <div className={styles.container}>
-
         {/* Section introduction */}
+
         <header className={styles.sectionHeader}>
           <div className={styles.eyebrow}>
-            <span />
+            <span aria-hidden="true" />
+
             04 / CREATIVE EXPERIMENTATION
           </div>
 
@@ -983,9 +1645,14 @@ export default function ExperimentalZone() {
         </header>
 
         {/* Gallery identification */}
+
         <div className={styles.galleryHeader}>
           <div className={styles.galleryStatus}>
-            <span className={styles.statusDot} />
+            <span
+              className={styles.statusDot}
+              aria-hidden="true"
+            />
+
             EXPERIMENTAL SYSTEMS ONLINE
           </div>
 
@@ -993,6 +1660,7 @@ export default function ExperimentalZone() {
         </div>
 
         {/* Responsive experiment gallery */}
+
         <div className={styles.grid}>
           <ExperimentCard
             number="01"
@@ -1056,9 +1724,14 @@ export default function ExperimentalZone() {
         </div>
 
         {/* Section footer */}
+
         <div className={styles.sectionFooter}>
           <span>
-            <span className={styles.statusDot} />
+            <span
+              className={styles.statusDot}
+              aria-hidden="true"
+            />
+
             ALL EXPERIMENTS OPERATIONAL
           </span>
 
@@ -1066,7 +1739,6 @@ export default function ExperimentalZone() {
             EXPERIMENT. BUILD. EVOLVE.
           </span>
         </div>
-
       </div>
     </section>
   );

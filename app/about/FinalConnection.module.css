@@ -1,10 +1,14 @@
 /* ==========================================
-   PHASE 07 — THE FINAL CONNECTION
+   PHASE 08.8 — FINAL CONNECTION
 
    Digital Nexus visual theme.
 
-   All visual effects are created with CSS.
-   No additional animation libraries required.
+   Performance improvements:
+   - CSS-driven interactions
+   - Independent animation playback
+   - Reduced mobile animation count
+   - Adaptive social link grid
+   - Reduced motion accessibility
    ========================================== */
 
 
@@ -100,12 +104,58 @@
 
 /* ==========================================
    MAIN COMMUNICATION PANEL
+
+   CSS variables control animation playback
+   and interaction illumination.
+
+   These variables are inherited by the
+   elements inside the communication panel.
    ========================================== */
 
 .connectionPanel {
+  --connection-animation-state: paused;
+
+  /* Default illumination settings */
+
+  --panel-border: rgba(45, 212, 191, 0.18);
+
+  --panel-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
+
+  --core-glow-opacity: 0.8;
+  --core-glow-scale: 0.9;
+
+  --sphere-scale: 1;
+  --inner-ring-scale: 1;
+
+  --node-shadow:
+    0 0 8px #2dd4bf,
+    0 0 18px #2dd4bf;
+
+  --sphere-shadow:
+    0 0 25px rgba(45, 212, 191, 0.18),
+    0 0 60px rgba(45, 212, 191, 0.08),
+    inset 0 0 25px rgba(45, 212, 191, 0.12);
+
+  --inner-ring-shadow:
+    0 0 25px rgba(45, 212, 191, 0.08),
+    inset 0 0 25px rgba(45, 212, 191, 0.06);
+
+  --logo-glow: 12px;
+
+  --orbit-one-color: #2dd4bf;
+  --orbit-two-color: #22d3ee;
+
+  --signal-opacity: 0.55;
+
+  --idle-status: visible;
+  --active-status: hidden;
+  --connecting-status: hidden;
+
   overflow: hidden;
 
-  border: 1px solid rgba(45, 212, 191, 0.18);
+  border: 1px solid var(--panel-border);
   border-radius: 24px;
 
   background: linear-gradient(
@@ -114,9 +164,7 @@
     rgba(5, 12, 25, 0.94)
   );
 
-  box-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  box-shadow: var(--panel-shadow);
 
   transition:
     border-color 500ms ease,
@@ -124,15 +172,115 @@
 }
 
 
-/* Activated when the contact button
-   receives mouse, touch or keyboard input. */
+/* ==========================================
+   CSS-DRIVEN CONNECTION ACTIVATION
 
-.activePanel {
-  border-color: rgba(45, 212, 191, 0.45);
+   :has() allows a parent element to respond
+   to interaction with one of its children.
 
-  box-shadow:
+   This replaces the previous React hover,
+   focus, and pressed state variables.
+   ========================================== */
+
+.connectionPanel:has(.contactButton:focus-visible),
+.connectionPanel:has(.contactButton:active) {
+  --panel-border: rgba(45, 212, 191, 0.45);
+
+  --panel-shadow:
     0 0 60px rgba(45, 212, 191, 0.08),
     inset 0 0 40px rgba(45, 212, 191, 0.025);
+
+  --core-glow-opacity: 1;
+  --core-glow-scale: 1.15;
+
+  --sphere-scale: 1.08;
+  --inner-ring-scale: 1.06;
+
+  --node-shadow:
+    0 0 12px #5eead4,
+    0 0 24px #2dd4bf,
+    0 0 36px rgba(45, 212, 191, 0.4);
+
+  --sphere-shadow:
+    0 0 35px rgba(45, 212, 191, 0.35),
+    0 0 80px rgba(45, 212, 191, 0.15),
+    inset 0 0 30px rgba(45, 212, 191, 0.2);
+
+  --inner-ring-shadow:
+    0 0 30px rgba(45, 212, 191, 0.2),
+    inset 0 0 25px rgba(45, 212, 191, 0.12);
+
+  --logo-glow: 20px;
+
+  --orbit-one-color: #ccfbf1;
+  --orbit-two-color: #a5f3fc;
+
+  --signal-opacity: 1;
+
+  --idle-status: hidden;
+  --active-status: visible;
+}
+
+
+/* ==========================================
+   DESKTOP HOVER ACTIVATION
+
+   Only devices with a traditional mouse
+   or fine pointing device receive hover
+   activation.
+   ========================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  .connectionPanel:has(.contactButton:hover) {
+    --panel-border: rgba(45, 212, 191, 0.45);
+
+    --panel-shadow:
+      0 0 60px rgba(45, 212, 191, 0.08),
+      inset 0 0 40px rgba(45, 212, 191, 0.025);
+
+    --core-glow-opacity: 1;
+    --core-glow-scale: 1.15;
+
+    --sphere-scale: 1.08;
+    --inner-ring-scale: 1.06;
+
+    --node-shadow:
+      0 0 12px #5eead4,
+      0 0 24px #2dd4bf,
+      0 0 36px rgba(45, 212, 191, 0.4);
+
+    --sphere-shadow:
+      0 0 35px rgba(45, 212, 191, 0.35),
+      0 0 80px rgba(45, 212, 191, 0.15),
+      inset 0 0 30px rgba(45, 212, 191, 0.2);
+
+    --inner-ring-shadow:
+      0 0 30px rgba(45, 212, 191, 0.2),
+      inset 0 0 25px rgba(45, 212, 191, 0.12);
+
+    --logo-glow: 20px;
+
+    --orbit-one-color: #ccfbf1;
+    --orbit-two-color: #a5f3fc;
+
+    --signal-opacity: 1;
+
+    --idle-status: hidden;
+    --active-status: visible;
+  }
+}
+
+
+/* ==========================================
+   CONTACT BUTTON PRESSED STATE
+   ========================================== */
+
+.connectionPanel:has(.contactButton:active) {
+  --idle-status: hidden;
+  --active-status: hidden;
+  --connecting-status: visible;
+
+  --core-glow-scale: 1.3;
 }
 
 
@@ -182,6 +330,11 @@
   box-shadow: 0 0 12px #2dd4bf;
 
   animation: statusPulse 3s ease-in-out infinite;
+
+  /* Pause when the panel is not visible. */
+
+  animation-play-state:
+    var(--connection-animation-state);
 }
 
 @keyframes statusPulse {
@@ -211,9 +364,17 @@
 
 /* ==========================================
    LEFT VISUAL SECTION
+
+   This area has its own animation state.
+
+   On mobile, the radar can stop animating
+   while the contact information remains
+   visible farther down the screen.
    ========================================== */
 
 .visualSection {
+  --visual-animation-state: paused;
+
   position: relative;
 
   display: flex;
@@ -253,8 +414,8 @@
 /* ==========================================
    DIGITAL CORE STAGE
 
-   Aspect ratio keeps the stage perfectly
-   square regardless of screen width.
+   Aspect ratio keeps the radar square
+   at every screen size.
    ========================================== */
 
 .coreStage {
@@ -274,6 +435,9 @@
 
 /* ==========================================
    CORE BACKGROUND ILLUMINATION
+
+   Only opacity and transform are animated
+   for the main background glow.
    ========================================== */
 
 .coreGlow {
@@ -292,19 +456,13 @@
     transparent 70%
   );
 
-  opacity: 0.8;
+  opacity: var(--core-glow-opacity);
 
-  transform: scale(0.9);
+  transform: scale(var(--core-glow-scale));
 
   transition:
     opacity 600ms ease,
     transform 600ms ease;
-}
-
-.activePanel .coreGlow {
-  opacity: 1;
-
-  transform: scale(1.15);
 }
 
 
@@ -368,6 +526,9 @@
 
 /* ==========================================
    SIGNAL TRANSMISSION PULSES
+
+   These animations automatically pause
+   when the visual section is off-screen.
    ========================================== */
 
 .signalPulse,
@@ -387,6 +548,9 @@
   pointer-events: none;
 
   animation: signalTransmission 6s linear infinite;
+
+  animation-play-state:
+    var(--visual-animation-state);
 }
 
 .signalPulseTwo {
@@ -431,14 +595,19 @@
   border-radius: 50%;
 
   animation: rotateClockwise 90s linear infinite;
+
+  animation-play-state:
+    var(--visual-animation-state);
 }
 
 
 /* ==========================================
    ORBITAL RINGS
 
-   Different ring sizes and rotation
-   directions create layered motion.
+   Rotation durations remain unchanged.
+
+   Pausing animations preserves their
+   current rotation positions.
    ========================================== */
 
 .orbitOne,
@@ -451,6 +620,9 @@
   border-radius: 50%;
 
   pointer-events: none;
+
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 
@@ -460,9 +632,12 @@
   width: 78%;
 
   border: 1px solid rgba(45, 212, 191, 0.16);
-  border-top-color: #2dd4bf;
+  border-top-color: var(--orbit-one-color);
 
   animation: rotateClockwise 18s linear infinite;
+
+  animation-play-state:
+    var(--visual-animation-state);
 }
 
 
@@ -472,9 +647,12 @@
   width: 66%;
 
   border: 1px solid rgba(34, 211, 238, 0.12);
-  border-right-color: #22d3ee;
+  border-right-color: var(--orbit-two-color);
 
   animation: rotateCounterClockwise 13s linear infinite;
+
+  animation-play-state:
+    var(--visual-animation-state);
 }
 
 
@@ -487,10 +665,15 @@
   border-bottom-color: #99f6e4;
 
   animation: rotateClockwise 10s linear infinite;
+
+  animation-play-state:
+    var(--visual-animation-state);
 }
 
 
-/* Small illuminated orbital nodes */
+/* ==========================================
+   ILLUMINATED ORBITAL NODES
+   ========================================== */
 
 .orbitNode {
   position: absolute;
@@ -505,11 +688,9 @@
 
   background: #99f6e4;
 
-  box-shadow:
-    0 0 8px #2dd4bf,
-    0 0 18px #2dd4bf;
+  box-shadow: var(--node-shadow);
 
-  transition: box-shadow 500ms ease;
+  transition: box-shadow 400ms ease;
 }
 
 .orbitTwo .orbitNode {
@@ -529,7 +710,9 @@
 }
 
 
-/* Rotation animations */
+/* ==========================================
+   ROTATION ANIMATIONS
+   ========================================== */
 
 @keyframes rotateClockwise {
   from {
@@ -553,33 +736,6 @@
 
 
 /* ==========================================
-   ACTIVE ORBIT EFFECTS
-
-   Keep the animation durations unchanged.
-
-   Changing animation speed during hover
-   can cause visible rotation jumps.
-
-   Instead, increase illumination smoothly.
-   ========================================== */
-
-.activePanel .orbitNode {
-  box-shadow:
-    0 0 12px #5eead4,
-    0 0 24px #2dd4bf,
-    0 0 36px rgba(45, 212, 191, 0.4);
-}
-
-.activePanel .orbitOne {
-  border-top-color: #ccfbf1;
-}
-
-.activePanel .orbitTwo {
-  border-right-color: #a5f3fc;
-}
-
-
-/* ==========================================
    INNER STATIONARY RING
    ========================================== */
 
@@ -593,21 +749,13 @@
   border: 1px solid rgba(45, 212, 191, 0.4);
   border-radius: 50%;
 
-  box-shadow:
-    0 0 25px rgba(45, 212, 191, 0.08),
-    inset 0 0 25px rgba(45, 212, 191, 0.06);
+  box-shadow: var(--inner-ring-shadow);
+
+  transform: scale(var(--inner-ring-scale));
 
   transition:
     transform 500ms ease,
-    box-shadow 500ms ease;
-}
-
-.activePanel .innerRing {
-  transform: scale(1.06);
-
-  box-shadow:
-    0 0 30px rgba(45, 212, 191, 0.2),
-    inset 0 0 25px rgba(45, 212, 191, 0.12);
+    box-shadow 400ms ease;
 }
 
 
@@ -637,23 +785,16 @@
     #041019 75%
   );
 
-  box-shadow:
-    0 0 25px rgba(45, 212, 191, 0.18),
-    0 0 60px rgba(45, 212, 191, 0.08),
-    inset 0 0 25px rgba(45, 212, 191, 0.12);
+  box-shadow: var(--sphere-shadow);
+
+  transform: scale(var(--sphere-scale));
+
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 
   transition:
     transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 600ms ease;
-}
-
-.activePanel .coreSphere {
-  transform: scale(1.08);
-
-  box-shadow:
-    0 0 35px rgba(45, 212, 191, 0.35),
-    0 0 80px rgba(45, 212, 191, 0.15),
-    inset 0 0 30px rgba(45, 212, 191, 0.2);
+    box-shadow 400ms ease;
 }
 
 
@@ -696,22 +837,22 @@
 }
 
 .logo {
+  display: block;
+
   width: 100%;
   height: auto;
 
   object-fit: contain;
 
   filter: drop-shadow(
-    0 0 12px rgba(45, 212, 191, 0.5)
+    0 0 var(--logo-glow)
+    rgba(45, 212, 191, 0.5)
   );
 
-  transition: filter 500ms ease;
-}
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 
-.activePanel .logo {
-  filter: drop-shadow(
-    0 0 20px rgba(45, 212, 191, 0.8)
-  );
+  transition: filter 400ms ease;
 }
 
 
@@ -793,6 +934,47 @@
 }
 
 
+/* Use the visual area's animation state
+   instead of the entire panel's state. */
+
+.signalLabel .statusDot {
+  animation-play-state:
+    var(--visual-animation-state);
+}
+
+
+/* ==========================================
+   STABLE STATUS TEXT
+
+   All three messages share one grid cell.
+
+   This prevents the status area from
+   shifting when the message changes.
+   ========================================== */
+
+.statusText {
+  display: grid;
+
+  min-width: 0;
+}
+
+.statusText > span {
+  grid-area: 1 / 1;
+}
+
+.idleStatus {
+  visibility: var(--idle-status);
+}
+
+.activeStatus {
+  visibility: var(--active-status);
+}
+
+.connectingStatus {
+  visibility: var(--connecting-status);
+}
+
+
 /* ==========================================
    ANIMATED SIGNAL BARS
    ========================================== */
@@ -818,24 +1000,19 @@
     #5eead4
   );
 
-  opacity: 0.55;
+  opacity: var(--signal-opacity);
 
   animation: signalWave 2.4s ease-in-out infinite;
 
-  transition:
-    opacity 400ms ease,
-    background 400ms ease;
+  animation-play-state:
+    var(--visual-animation-state);
+
+  transition: opacity 400ms ease;
 }
 
-.activePanel .signalBar {
-  opacity: 1;
 
-  background: linear-gradient(
-    to top,
-    #14b8a6,
-    #a5f3fc
-  );
-}
+/* Transform-based animation avoids
+   continuously changing element height. */
 
 @keyframes signalWave {
   0%,
@@ -858,44 +1035,12 @@
 
 
 /* ==========================================
-   CONNECTION ACTIVATION
-
-   A short outward flash when the contact
-   button is activated.
-
-   Navigation is not artificially delayed.
-   ========================================== */
-
-.connectingPanel .coreGlow {
-  animation: connectionFlash 600ms ease-out;
-}
-
-@keyframes connectionFlash {
-  0% {
-    opacity: 1;
-
-    transform: scale(0.9);
-  }
-
-  50% {
-    opacity: 1;
-
-    transform: scale(1.4);
-  }
-
-  100% {
-    opacity: 0.5;
-
-    transform: scale(1.15);
-  }
-}
-
-
-/* ==========================================
    RIGHT CONTENT SECTION
    ========================================== */
 
 .contentSection {
+  --content-animation-state: paused;
+
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -981,6 +1126,9 @@
     0 0 20px rgba(52, 211, 153, 0.3);
 
   animation: availabilityPulse 3s ease-in-out infinite;
+
+  animation-play-state:
+    var(--content-animation-state);
 }
 
 @keyframes availabilityPulse {
@@ -999,6 +1147,8 @@
   flex-direction: column;
 
   gap: 6px;
+
+  min-width: 0;
 }
 
 .availability strong {
@@ -1051,7 +1201,6 @@
 
   transition:
     border-color 350ms ease,
-    background 350ms ease,
     box-shadow 350ms ease,
     transform 350ms ease;
 }
@@ -1080,20 +1229,12 @@
   pointer-events: none;
 }
 
-.contactButton:hover::before,
 .contactButton:focus-visible::before {
   transform: translateX(120%);
 }
 
-.contactButton:hover,
 .contactButton:focus-visible {
   border-color: #5eead4;
-
-  background: linear-gradient(
-    110deg,
-    rgba(20, 184, 166, 0.25),
-    rgba(34, 211, 238, 0.1)
-  );
 
   box-shadow:
     0 0 30px rgba(45, 212, 191, 0.12),
@@ -1148,6 +1289,8 @@
 .buttonArrow {
   margin-left: auto;
 
+  flex-shrink: 0;
+
   color: #5eead4;
 
   font-size: 24px;
@@ -1155,7 +1298,6 @@
   transition: transform 300ms ease;
 }
 
-.contactButton:hover .buttonArrow,
 .contactButton:focus-visible .buttonArrow {
   transform: translateX(5px);
 }
@@ -1181,11 +1323,17 @@
   letter-spacing: 1.2px;
 }
 
-/* ==========================================
-   ADAPTIVE SOCIAL LINK GRID
 
-   One link: occupies the entire width.
-   Two links: automatically share the space.
+/* ==========================================
+   ADAPTIVE SOCIAL GRID
+
+   One link fills the available width.
+
+   Multiple links share the available
+   space whenever sufficient room exists.
+
+   No additional breakpoint overrides
+   are necessary.
    ========================================== */
 
 .socialGrid {
@@ -1225,7 +1373,7 @@
     background 300ms ease;
 }
 
-.socialLink:hover {
+.socialLink:focus-visible {
   border-color: rgba(45, 212, 191, 0.45);
 
   background: rgba(45, 212, 191, 0.07);
@@ -1244,7 +1392,7 @@
   color: #94a3b8;
 
   font-family: monospace;
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.5px;
 
   overflow-wrap: anywhere;
@@ -1259,6 +1407,44 @@
   color: #5eead4;
 
   font-size: 18px;
+}
+
+
+/* ==========================================
+   DESKTOP HOVER EFFECTS
+
+   Prevents persistent hover effects
+   on touchscreen devices.
+   ========================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  .contactButton:hover::before {
+    transform: translateX(120%);
+  }
+
+  .contactButton:hover {
+    border-color: #5eead4;
+
+    background: linear-gradient(
+      110deg,
+      rgba(20, 184, 166, 0.25),
+      rgba(34, 211, 238, 0.1)
+    );
+
+    box-shadow:
+      0 0 30px rgba(45, 212, 191, 0.12),
+      inset 0 0 20px rgba(45, 212, 191, 0.05);
+  }
+
+  .contactButton:hover .buttonArrow {
+    transform: translateX(5px);
+  }
+
+  .socialLink:hover {
+    border-color: rgba(45, 212, 191, 0.45);
+
+    background: rgba(45, 212, 191, 0.07);
+  }
 }
 
 
@@ -1386,6 +1572,8 @@
 }
 
 .signatureLogo img {
+  display: block;
+
   width: 56px;
   height: 56px;
 
@@ -1430,6 +1618,7 @@
 .contactButton:focus-visible,
 .socialLink:focus-visible {
   outline: 2px solid #5eead4;
+
   outline-offset: 4px;
 }
 
@@ -1456,18 +1645,15 @@
 
     padding: 16px;
   }
-
-  .socialGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 
 /* ==========================================
    MOBILE RESPONSIVENESS
 
-   Moves the digital signal core above
-   the contact information.
+   Moves the radar above the contact
+   information and reduces decorative
+   animation workload.
    ========================================== */
 
 @media (max-width: 768px) {
@@ -1496,6 +1682,7 @@
 
   .heading h2 {
     font-size: clamp(32px, 8vw, 46px);
+
     letter-spacing: -1.5px;
   }
 
@@ -1515,7 +1702,7 @@
 
     padding: 18px 16px;
 
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.7px;
   }
 
@@ -1531,7 +1718,7 @@
   }
 
   .visualMetadata {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.5px;
   }
 
@@ -1539,6 +1726,62 @@
     width: min(100%, 340px);
 
     margin-top: 22px;
+  }
+
+
+  /* ======================================
+     MOBILE RADAR OPTIMIZATION
+
+     Keep all three orbital rings.
+
+     The outer dashed ring remains visible
+     but no longer continuously rotates.
+     ====================================== */
+
+  .outerRing {
+    animation: none;
+  }
+
+
+  /* Keep two expanding pulses instead
+     of three on smaller screens. */
+
+  .signalPulseThree {
+    display: none;
+
+    animation: none;
+  }
+
+  .signalPulseTwo {
+    animation-delay: 3s;
+  }
+
+
+  /* Reduce the size of expensive glow
+     effects without removing them. */
+
+  .orbitNode {
+    box-shadow:
+      0 0 6px #2dd4bf,
+      0 0 12px #2dd4bf;
+  }
+
+  .coreSphere {
+    box-shadow:
+      0 0 20px rgba(45, 212, 191, 0.2),
+      inset 0 0 18px rgba(45, 212, 191, 0.12);
+  }
+
+  .innerRing {
+    box-shadow:
+      0 0 15px rgba(45, 212, 191, 0.08),
+      inset 0 0 15px rgba(45, 212, 191, 0.06);
+  }
+
+  .logo {
+    filter: drop-shadow(
+      0 0 8px rgba(45, 212, 191, 0.5)
+    );
   }
 
   .signalStatus {
@@ -1552,13 +1795,35 @@
     letter-spacing: 1px;
   }
 
+
+  /* ======================================
+     MOBILE SIGNAL BAR OPTIMIZATION
+
+     Hide every second signal bar.
+
+     Desktop: 19 animated bars.
+     Mobile: 10 animated bars.
+
+     Wider spacing preserves the overall
+     width of the signal visualization.
+     ====================================== */
+
   .signalBars {
-    gap: 4px;
+    gap: 8px;
   }
 
   .signalBar {
-    width: 2px;
+    width: 3px;
   }
+
+  .signalBar:nth-child(even) {
+    display: none;
+
+    animation: none;
+  }
+
+
+  /* Contact content */
 
   .contentSection {
     padding: 32px 22px;
@@ -1611,16 +1876,12 @@
   }
 
   .buttonText small {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 1px;
   }
 
   .buttonArrow {
     font-size: 20px;
-  }
-
-  .socialGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .socialLink {
@@ -1630,7 +1891,7 @@
   .panelFooter {
     padding: 18px 16px;
 
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.6px;
   }
 
@@ -1647,7 +1908,7 @@
   }
 
   .signatureCaption {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 1px;
   }
 }
@@ -1665,7 +1926,7 @@
   .sectionLabel {
     gap: 8px;
 
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.8px;
   }
 
@@ -1688,11 +1949,7 @@
   }
 
   .buttonText small {
-    font-size: 7px;
-  }
-
-  .socialGrid {
-    grid-template-columns: minmax(0, 1fr);
+    font-size: 8px;
   }
 
   .availability > div > span {
@@ -1702,19 +1959,9 @@
   .signature p {
     letter-spacing: 1.5px;
   }
-}
 
-
-/* ==========================================
-   TOUCH DEVICE SUPPORT
-
-   Prevents unnecessary hover movement
-   on touch-only devices.
-   ========================================== */
-
-@media (hover: none) {
-  .contactButton:hover .buttonArrow {
-    transform: none;
+  .signalLabel {
+    letter-spacing: 0.5px;
   }
 }
 
@@ -1722,8 +1969,9 @@
 /* ==========================================
    REDUCED MOTION ACCESSIBILITY
 
-   Respects the user's operating system
-   preference for reduced animations.
+   Removes nonessential animations while
+   preserving the entire visual interface
+   and all navigation functionality.
    ========================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1731,6 +1979,7 @@
   .section *::before,
   .section *::after {
     animation: none !important;
+
     transition: none !important;
   }
 
@@ -1740,13 +1989,19 @@
     display: none;
   }
 
-  .contactButton:active {
+  .contactButton:active,
+  .contactButton:hover .buttonArrow,
+  .contactButton:focus-visible .buttonArrow {
     transform: none;
   }
 
-  .activePanel .coreSphere,
-  .activePanel .coreGlow,
-  .activePanel .innerRing {
+  .contactButton::before {
+    display: none;
+  }
+
+  .coreSphere,
+  .coreGlow,
+  .innerRing {
     transform: none;
   }
 }

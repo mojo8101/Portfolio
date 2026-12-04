@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+
 import {
+  useEffect,
   useRef,
   useState,
   type PointerEvent,
@@ -11,7 +13,9 @@ import styles from "./DeveloperCard.module.css";
 
 // ==========================================
 // TECHNOLOGY DATA
-// Add or remove technologies from this array.
+//
+// Stored outside the component so the array
+// does not need to be recreated on renders.
 // ==========================================
 
 const technologies = [
@@ -42,107 +46,663 @@ const technologies = [
 ];
 
 // ==========================================
+// INTERACTION CONFIGURATION
+//
+// Adjust these values to customize the
+// strength and smoothness of the 3D effect.
+// ==========================================
+
+const CONFIG = {
+  // Maximum rotation in either direction.
+  maxRotation: 10,
+
+  // Higher values make the card respond faster.
+  smoothing: 18,
+
+  // Determines when the animation can stop.
+  rotationThreshold: 0.02,
+
+  // Determines when the light has settled.
+  lightThreshold: 0.1,
+};
+
+// ==========================================
+// INTERACTION DATA
+// ==========================================
+
+interface InteractionValues {
+  rotateX: number;
+  rotateY: number;
+  lightX: number;
+  lightY: number;
+}
+
+// Default resting position.
+
+const DEFAULT_VALUES: InteractionValues = {
+  rotateX: 0,
+  rotateY: 0,
+  lightX: 50,
+  lightY: 50,
+};
+
+// ==========================================
 // DEVELOPER IDENTITY COMPONENT
 // ==========================================
 
 export default function DeveloperCard() {
-  // Access the card and its outer container.
+
+  // References to the HTML elements.
+
+  const sceneRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
-  // Stores the currently selected technology.
+  // React state is only needed when the
+  // visitor selects a different technology.
+
   const [activeTechnology, setActiveTechnology] =
     useState(technologies[0]);
 
   // ==========================================
-  // INTERACTIVE 3D ROTATION
+  // ANIMATION REFERENCES
+  //
+  // useRef stores changing values without
+  // triggering unnecessary React renders.
+  // ==========================================
+
+  const animationRef = useRef(0);
+
+  const lastFrameRef = useRef(0);
+
+  const isVisibleRef = useRef(false);
+
+  const reducedMotionRef = useRef(false);
+
+  const pointerEnabledRef = useRef(false);
+
+  const currentRef = useRef<InteractionValues>({
+    ...DEFAULT_VALUES,
+  });
+
+  const targetRef = useRef<InteractionValues>({
+    ...DEFAULT_VALUES,
+  });
+
+  // ==========================================
+  // STOP ANIMATION
+  // ==========================================
+
+  function stopAnimation() {
+
+    cancelAnimationFrame(animationRef.current);
+
+    animationRef.current = 0;
+
+    lastFrameRef.current = 0;
+
+  }
+
+  // ==========================================
+  // APPLY VISUAL VALUES
+  //
+  // Updates CSS directly instead of causing
+  // React to render the entire card again.
+  // ==========================================
+
+  function applyValues(values: InteractionValues) {
+
+    const card = cardRef.current;
+
+    if (!card) return;
+
+    card.style.setProperty(
+      "--rotate-x",
+      `${values.rotateX.toFixed(3)}deg`,
+    );
+
+    card.style.setProperty(
+      "--rotate-y",
+      `${values.rotateY.toFixed(3)}deg`,
+    );
+
+    card.style.setProperty(
+      "--light-x",
+      `${values.lightX.toFixed(2)}%`,
+    );
+
+    card.style.setProperty(
+      "--light-y",
+      `${values.lightY.toFixed(2)}%`,
+    );
+
+  }
+
+  // ==========================================
+  // RESET CARD IMMEDIATELY
+  //
+  // Used when the card leaves the viewport,
+  // the browser tab becomes hidden, or
+  // reduced motion is enabled.
+  // ==========================================
+
+  function resetImmediately() {
+
+    stopAnimation();
+
+    currentRef.current = {
+      ...DEFAULT_VALUES,
+    };
+
+    targetRef.current = {
+      ...DEFAULT_VALUES,
+    };
+
+    applyValues(currentRef.current);
+
+    cardRef.current?.style.setProperty(
+      "--light-opacity",
+      "0",
+    );
+
+  }
+
+  // ==========================================
+  // SMOOTH ANIMATION LOOP
+  //
+  // Exponential interpolation creates smooth
+  // movement without depending on refresh rate.
+  //
+  // Similar to the magnetic button optimization
+  // we implemented in the Experimental Zone.
+  // ==========================================
+
+  function animate(timestamp: number) {
+
+    animationRef.current = 0;
+
+    // Do not animate when unnecessary.
+
+    if (
+      document.hidden ||
+      !isVisibleRef.current ||
+      reducedMotionRef.current
+    ) {
+      lastFrameRef.current = 0;
+      return;
+    }
+
+    // Calculate elapsed time between frames.
+
+    const delta = lastFrameRef.current
+      ? Math.min(timestamp - lastFrameRef.current, 50)
+      : 1000 / 60;
+
+    lastFrameRef.current = timestamp;
+
+    // Frame-independent smoothing.
+
+    const smoothing =
+      1 - Math.exp(
+        -CONFIG.smoothing * delta / 1000,
+      );
+
+    const current = currentRef.current;
+
+    const target = targetRef.current;
+
+    // Gradually move toward the target rotation.
+
+    current.rotateX +=
+      (target.rotateX - current.rotateX) *
+      smoothing;
+
+    current.rotateY +=
+      (target.rotateY - current.rotateY) *
+      smoothing;
+
+    // Gradually move the light reflection.
+
+    current.lightX +=
+      (target.lightX - current.lightX) *
+      smoothing;
+
+    current.lightY +=
+      (target.lightY - current.lightY) *
+      smoothing;
+
+    // Check whether the card has reached
+    // its intended resting position.
+
+    const rotationSettled =
+      Math.abs(
+        target.rotateX - current.rotateX,
+      ) < CONFIG.rotationThreshold &&
+      Math.abs(
+        target.rotateY - current.rotateY,
+      ) < CONFIG.rotationThreshold;
+
+    const lightSettled =
+      Math.abs(
+        target.lightX - current.lightX,
+      ) < CONFIG.lightThreshold &&
+      Math.abs(
+        target.lightY - current.lightY,
+      ) < CONFIG.lightThreshold;
+
+    // Stop requesting frames once the card
+    // has finished moving.
+
+    if (rotationSettled && lightSettled) {
+
+      currentRef.current = {
+        ...target,
+      };
+
+      applyValues(currentRef.current);
+
+      lastFrameRef.current = 0;
+
+      return;
+
+    }
+
+    // Apply the interpolated visual values.
+
+    applyValues(current);
+
+    // Request another frame only while moving.
+
+    animationRef.current =
+      requestAnimationFrame(animate);
+
+  }
+
+  // ==========================================
+  // START ANIMATION
+  //
+  // Prevents duplicate animation loops.
+  // ==========================================
+
+  function startAnimation() {
+
+    if (
+      animationRef.current ||
+      reducedMotionRef.current ||
+      !isVisibleRef.current ||
+      document.hidden
+    ) {
+      return;
+    }
+
+    animationRef.current =
+      requestAnimationFrame(animate);
+
+  }
+
+  // ==========================================
+  // POINTER TRACKING
   // ==========================================
 
   function handlePointerMove(
     event: PointerEvent<HTMLDivElement>,
   ) {
+
     const container = containerRef.current;
+
     const card = cardRef.current;
 
     if (!container || !card) return;
 
-    // Disable mouse-based rotation on touchscreens.
-    if (event.pointerType === "touch") return;
+    // Ignore touch interactions and devices
+    // without a suitable hovering pointer.
 
-    // Respect accessibility preferences.
     if (
-      window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches
+      event.pointerType === "touch" ||
+      !pointerEnabledRef.current ||
+      reducedMotionRef.current ||
+      !isVisibleRef.current ||
+      document.hidden
     ) {
       return;
     }
 
-    // Get the position and dimensions of the container.
-    const rect = container.getBoundingClientRect();
+    // Measure the stable outer container,
+    // not the rotating card itself.
 
-    // Calculate the mouse position inside the container.
-    const mouseX = event.clientX - rect.left;
-    const mouseY = event.clientY - rect.top;
+    const rect =
+      container.getBoundingClientRect();
 
-    // Convert mouse position into percentages.
-    const percentX = mouseX / rect.width;
-    const percentY = mouseY / rect.height;
+    if (
+      rect.width <= 0 ||
+      rect.height <= 0
+    ) {
+      return;
+    }
 
-    // Calculate the amount of rotation.
-    // Increase 20 for a stronger 3D effect.
-    const rotateY = (percentX - 0.5) * 20;
-    const rotateX = (0.5 - percentY) * 20;
+    // Convert pointer coordinates into
+    // percentages between zero and one.
 
-    // Send rotation values to CSS.
-    card.style.setProperty(
-      "--rotate-x",
-      `${rotateX}deg`,
+    const percentX = Math.max(
+      0,
+      Math.min(
+        1,
+        (event.clientX - rect.left) /
+          rect.width,
+      ),
     );
 
-    card.style.setProperty(
-      "--rotate-y",
-      `${rotateY}deg`,
+    const percentY = Math.max(
+      0,
+      Math.min(
+        1,
+        (event.clientY - rect.top) /
+          rect.height,
+      ),
     );
 
-    // Update the position of the light reflection.
-    card.style.setProperty(
-      "--light-x",
-      `${percentX * 100}%`,
-    );
+    // Update the desired rotation.
+    // The animation loop handles smoothing.
+
+    targetRef.current.rotateY =
+      (percentX - 0.5) *
+      CONFIG.maxRotation * 2;
+
+    targetRef.current.rotateX =
+      (0.5 - percentY) *
+      CONFIG.maxRotation * 2;
+
+    // Update the desired reflection position.
+
+    targetRef.current.lightX =
+      percentX * 100;
+
+    targetRef.current.lightY =
+      percentY * 100;
 
     card.style.setProperty(
-      "--light-y",
-      `${percentY * 100}%`,
+      "--light-opacity",
+      "1",
     );
 
-    card.style.setProperty("--light-opacity", "1");
+    startAnimation();
+
   }
 
   // ==========================================
-  // RESET CARD POSITION
+  // POINTER LEAVE
+  //
+  // Smoothly returns the card to its
+  // original position.
   // ==========================================
 
   function handlePointerLeave() {
-    const card = cardRef.current;
 
-    if (!card) return;
+    targetRef.current = {
+      ...DEFAULT_VALUES,
+    };
 
-    // Smoothly return the card to its original position.
-    card.style.setProperty("--rotate-x", "0deg");
-    card.style.setProperty("--rotate-y", "0deg");
-    card.style.setProperty("--light-x", "50%");
-    card.style.setProperty("--light-y", "50%");
-    card.style.setProperty("--light-opacity", "0");
+    cardRef.current?.style.setProperty(
+      "--light-opacity",
+      "0",
+    );
+
+    startAnimation();
+
   }
 
+  // ==========================================
+  // VISIBILITY AND ACCESSIBILITY MANAGEMENT
+  // ==========================================
+
+  useEffect(() => {
+
+    const scene = sceneRef.current;
+
+    const card = cardRef.current;
+
+    if (!scene || !card) return;
+
+    // Detect accessibility preferences once.
+
+    const motionQuery = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+
+    // Detect whether mouse-style interaction
+    // is supported by the current device.
+
+    const pointerQuery = window.matchMedia(
+      "(hover: hover) and (pointer: fine)",
+    );
+
+    // ======================================
+    // UPDATE ANIMATION PLAYBACK
+    // ======================================
+
+    function updatePlayback() {
+
+      const shouldPause =
+        document.hidden ||
+        !isVisibleRef.current ||
+        reducedMotionRef.current;
+
+      scene?.style.setProperty(
+        "--animation-state",
+        shouldPause ? "paused" : "running",
+      );
+
+      if (shouldPause) {
+
+        cancelAnimationFrame(
+          animationRef.current,
+        );
+
+        animationRef.current = 0;
+
+        lastFrameRef.current = 0;
+
+        currentRef.current = {
+          ...DEFAULT_VALUES,
+        };
+
+        targetRef.current = {
+          ...DEFAULT_VALUES,
+        };
+
+        card?.style.setProperty(
+          "--rotate-x",
+          "0deg",
+        );
+
+        card?.style.setProperty(
+          "--rotate-y",
+          "0deg",
+        );
+
+        card?.style.setProperty(
+          "--light-x",
+          "50%",
+        );
+
+        card?.style.setProperty(
+          "--light-y",
+          "50%",
+        );
+
+        card?.style.setProperty(
+          "--light-opacity",
+          "0",
+        );
+
+      }
+
+    }
+
+    // ======================================
+    // UPDATE DEVICE PREFERENCES
+    // ======================================
+
+    function updatePreferences() {
+
+      reducedMotionRef.current =
+        motionQuery.matches;
+
+      pointerEnabledRef.current =
+        pointerQuery.matches;
+
+      if (!pointerEnabledRef.current) {
+
+        cancelAnimationFrame(
+          animationRef.current,
+        );
+
+        animationRef.current = 0;
+        lastFrameRef.current = 0;
+
+        currentRef.current = {
+          ...DEFAULT_VALUES,
+        };
+
+        targetRef.current = {
+          ...DEFAULT_VALUES,
+        };
+
+        card?.style.setProperty(
+          "--rotate-x",
+          "0deg",
+        );
+
+        card?.style.setProperty(
+          "--rotate-y",
+          "0deg",
+        );
+
+        card?.style.setProperty(
+          "--light-x",
+          "50%",
+        );
+
+        card?.style.setProperty(
+          "--light-y",
+          "50%",
+        );
+
+        card?.style.setProperty(
+          "--light-opacity",
+          "0",
+        );
+
+      }
+
+      updatePlayback();
+
+    }
+
+    // ======================================
+    // INTERSECTION OBSERVER
+    //
+    // Detects when the card enters or leaves
+    // the visible portion of the screen.
+    // ======================================
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+
+        isVisibleRef.current =
+          entry.isIntersecting;
+
+        updatePlayback();
+
+      },
+      {
+        threshold: 0,
+      },
+    );
+
+    observer.observe(scene);
+
+    // Initialize device preferences.
+
+    updatePreferences();
+
+    // ======================================
+    // EVENT LISTENERS
+    // ======================================
+
+    document.addEventListener(
+      "visibilitychange",
+      updatePlayback,
+    );
+
+    motionQuery.addEventListener(
+      "change",
+      updatePreferences,
+    );
+
+    pointerQuery.addEventListener(
+      "change",
+      updatePreferences,
+    );
+
+    // ======================================
+    // CLEANUP
+    //
+    // Prevents animation loops and listeners
+    // from surviving after navigation.
+    // ======================================
+
+    return () => {
+
+      observer.disconnect();
+
+      cancelAnimationFrame(
+        animationRef.current,
+      );
+
+      animationRef.current = 0;
+
+      lastFrameRef.current = 0;
+
+      document.removeEventListener(
+        "visibilitychange",
+        updatePlayback,
+      );
+
+      motionQuery.removeEventListener(
+        "change",
+        updatePreferences,
+      );
+
+      pointerQuery.removeEventListener(
+        "change",
+        updatePreferences,
+      );
+
+    };
+
+  }, []);
+
+  // ==========================================
+  // COMPONENT INTERFACE
+  // ==========================================
+
   return (
-    <div className={styles.scene}>
+
+    <div
+      ref={sceneRef}
+      className={styles.scene}
+    >
 
       {/* Decorative background glow */}
-      <div className={styles.sceneGlow} />
+
+      <div
+        className={styles.sceneGlow}
+        aria-hidden="true"
+      />
 
       {/* Decorative orbital rings */}
+
       <div
         className={styles.orbitOne}
         aria-hidden="true"
@@ -154,9 +714,11 @@ export default function DeveloperCard() {
       />
 
       {/* Floating animation container */}
+
       <div className={styles.floating}>
 
-        {/* Pointer tracking container */}
+        {/* Stable pointer tracking container */}
+
         <div
           ref={containerRef}
           className={styles.cardContainer}
@@ -166,21 +728,50 @@ export default function DeveloperCard() {
         >
 
           {/* Main interactive card */}
+
           <div
             ref={cardRef}
             className={styles.card}
           >
 
-            {/* Decorative card layers */}
-            <div className={styles.cardSurface} />
-            <div className={styles.cardGrid} />
-            <div className={styles.reflection} />
+            {/* Decorative visual layers */}
 
-            {/* Corner decorations */}
-            <span className={styles.cornerTopLeft} />
-            <span className={styles.cornerTopRight} />
-            <span className={styles.cornerBottomLeft} />
-            <span className={styles.cornerBottomRight} />
+            <div
+              className={styles.cardSurface}
+              aria-hidden="true"
+            />
+
+            <div
+              className={styles.cardGrid}
+              aria-hidden="true"
+            />
+
+            <div
+              className={styles.reflection}
+              aria-hidden="true"
+            />
+
+            {/* Decorative card corners */}
+
+            <span
+              className={styles.cornerTopLeft}
+              aria-hidden="true"
+            />
+
+            <span
+              className={styles.cornerTopRight}
+              aria-hidden="true"
+            />
+
+            <span
+              className={styles.cornerBottomLeft}
+              aria-hidden="true"
+            />
+
+            <span
+              className={styles.cornerBottomRight}
+              aria-hidden="true"
+            />
 
             {/* ==================================
                 CARD HEADER
@@ -189,6 +780,7 @@ export default function DeveloperCard() {
             <header className={styles.cardHeader}>
 
               <div>
+
                 <p className={styles.smallLabel}>
                   DIGITAL IDENTITY
                 </p>
@@ -196,11 +788,18 @@ export default function DeveloperCard() {
                 <p className={styles.cardNumber}>
                   ID // JB-001
                 </p>
+
               </div>
 
               <div className={styles.onlineStatus}>
-                <span className={styles.statusDot} />
+
+                <span
+                  className={styles.statusDot}
+                  aria-hidden="true"
+                />
+
                 ONLINE
+
               </div>
 
             </header>
@@ -213,7 +812,10 @@ export default function DeveloperCard() {
 
               <div className={styles.logoContainer}>
 
-                <div className={styles.logoRing} />
+                <div
+                  className={styles.logoRing}
+                  aria-hidden="true"
+                />
 
                 <Image
                   src="/images/logo.svg"
@@ -252,6 +854,7 @@ export default function DeveloperCard() {
               <div className={styles.technologyList}>
 
                 {technologies.map((technology) => (
+
                   <button
                     key={technology.name}
                     type="button"
@@ -259,26 +862,35 @@ export default function DeveloperCard() {
                       activeTechnology.name ===
                       technology.name
                     }
-                    className={`${styles.technologyButton} ${
-                      activeTechnology.name ===
-                      technology.name
-                        ? styles.activeTechnology
-                        : ""
-                    }`}
+                    className={`
+                      ${styles.technologyButton}
+                      ${
+                        activeTechnology.name ===
+                        technology.name
+                          ? styles.activeTechnology
+                          : ""
+                      }
+                    `}
                     onClick={() =>
                       setActiveTechnology(technology)
                     }
                   >
+
                     {technology.name}
+
                   </button>
+
                 ))}
 
               </div>
 
-              {/* Updates whenever a technology is selected */}
+              {/* Announces technology changes
+                  to assistive technologies. */}
+
               <div
                 className={styles.technologyDetails}
                 aria-live="polite"
+                aria-atomic="true"
               >
 
                 <p className={styles.technologyCategory}>
@@ -299,7 +911,9 @@ export default function DeveloperCard() {
 
             <footer className={styles.cardFooter}>
 
-              <span>BUILD. LEARN. EVOLVE.</span>
+              <span>
+                BUILD. LEARN. EVOLVE.
+              </span>
 
               <div
                 className={styles.barcode}
@@ -315,10 +929,15 @@ export default function DeveloperCard() {
       </div>
 
       {/* Decorative caption beneath the card */}
+
       <p className={styles.sceneCaption}>
+
         <span>01</span> / INTERACTIVE IDENTITY
+
       </p>
 
     </div>
+
   );
+
 }

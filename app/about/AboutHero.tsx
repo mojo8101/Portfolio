@@ -28,7 +28,12 @@ export default function AboutHero() {
 
           <div className={styles.statusBadge}>
 
-            <span className={styles.statusDot} />
+            {/* Decorative status light — ignored by screen readers */}
+
+            <span
+              className={styles.statusDot}
+               aria-hidden="true"
+            />
 
             SYSTEM ONLINE
 
@@ -123,11 +128,19 @@ export default function AboutHero() {
 
             <span>DESIGN</span>
 
-            <span className={styles.separator} />
+            {/* Decorative separator between professional focus areas */}
+
+            <span
+            className={styles.separator}
+            aria-hidden="true"
+            />
 
             <span>DEVELOPMENT</span>
 
-            <span className={styles.separator} />
+            <span
+              className={styles.separator}
+              aria-hidden="true"
+            />
 
             <span>INNOVATION</span>
 

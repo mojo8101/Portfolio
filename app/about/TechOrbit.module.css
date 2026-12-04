@@ -103,6 +103,8 @@
   gap: 24px;
 }
 
+/* Shared glass panel appearance */
+
 .orbitPanel,
 .detailsPanel {
   min-width: 0;
@@ -163,6 +165,10 @@
   letter-spacing: 0.12em;
 }
 
+/* ==========================================
+   SYSTEM STATUS INDICATOR
+   ========================================== */
+
 .systemStatus {
   display: flex;
   align-items: center;
@@ -201,11 +207,17 @@
 
 /* ==========================================
    UNIVERSE CONTAINER
-   A square container keeps orbital geometry
-   proportional at different screen sizes.
+
+   The square aspect ratio maintains
+   consistent orbital geometry.
    ========================================== */
 
 .universe {
+  /* Default animation state.
+     React changes this when necessary. */
+
+  --play-state: paused;
+
   position: relative;
 
   isolation: isolate;
@@ -218,10 +230,13 @@
   margin: 20px auto;
 }
 
-/* Atmospheric lighting behind the orbits */
+/* ==========================================
+   ATMOSPHERIC LIGHTING
+   ========================================== */
 
 .universeGlow {
   position: absolute;
+
   inset: 0;
 
   background: radial-gradient(
@@ -234,7 +249,9 @@
   pointer-events: none;
 }
 
-/* Decorative horizontal and vertical lines */
+/* ==========================================
+   DECORATIVE CROSSHAIR LINES
+   ========================================== */
 
 .crosshairHorizontal,
 .crosshairVertical {
@@ -274,6 +291,7 @@
   place-items: center;
 
   width: 18%;
+
   aspect-ratio: 1;
 
   border: 1px solid rgba(45, 212, 191, 0.5);
@@ -285,16 +303,17 @@
     #06101d 80%
   );
 
-  /* Creates a stronger central energy glow. */
   box-shadow:
-  0 0 30px rgba(45, 212, 191, 0.25),
-  0 0 65px rgba(45, 212, 191, 0.15),
-  inset 0 0 25px rgba(45, 212, 191, 0.18);
+    0 0 30px rgba(45, 212, 191, 0.25),
+    0 0 65px rgba(45, 212, 191, 0.15),
+    inset 0 0 25px rgba(45, 212, 191, 0.18);
 
   transform: translate(-50%, -50%);
 
   z-index: 2;
 }
+
+/* Central JB logo */
 
 .coreLogo {
   position: relative;
@@ -309,29 +328,85 @@
   );
 }
 
+/* ==========================================
+   ROTATING CENTRAL CORE RING
+   ========================================== */
+
 .coreRing {
   position: absolute;
 
   inset: -9px;
 
   border: 1px solid rgba(45, 212, 191, 0.2);
+
   border-top-color: #2dd4bf;
   border-bottom-color: #22d3ee;
 
   border-radius: 50%;
 
   animation: rotateCore 12s linear infinite;
+
+  /* PERFORMANCE:
+     Pause when the orbital system pauses. */
+
+  animation-play-state: var(--play-state);
+
+  pointer-events: none;
 }
 
 @keyframes rotateCore {
+  from {
+    transform: rotate(0deg);
+  }
+
   to {
     transform: rotate(360deg);
   }
 }
 
 /* ==========================================
+   CENTRAL CORE ENERGY PULSE
+
+   Uses transform and opacity rather than
+   animating the element's dimensions.
+   ========================================== */
+
+.core::after {
+  content: "";
+
+  position: absolute;
+
+  inset: -5px;
+
+  border: 1px solid rgba(45, 212, 191, 0.5);
+  border-radius: 50%;
+
+  pointer-events: none;
+
+  animation: energyPulse 4s ease-out infinite;
+
+  /* PERFORMANCE:
+     Stop this animation when off-screen. */
+
+  animation-play-state: var(--play-state);
+}
+
+@keyframes energyPulse {
+  0% {
+    transform: scale(1);
+
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: scale(1.7);
+
+    opacity: 0;
+  }
+}
+
+/* ==========================================
    ORBITAL RINGS
-   Each ring has a different diameter.
    ========================================== */
 
 .orbit {
@@ -371,13 +446,15 @@
   --orbit-color: 129, 140, 248;
 }
 
-/* Visible orbital paths */
+/* ==========================================
+   VISIBLE ORBITAL TRACKS
+   ========================================== */
 
 .orbitTrack {
   position: absolute;
+
   inset: 0;
 
-  /* Brighter orbital paths. */
   border: 1px solid rgba(
     var(--orbit-color),
     0.5
@@ -385,7 +462,6 @@
 
   border-radius: 50%;
 
-  /* Adds a subtle illuminated effect. */
   box-shadow: 0 0 20px rgba(
     var(--orbit-color),
     0.12
@@ -398,7 +474,9 @@
 
 /* ==========================================
    ORBITAL ROTATION
-   The duration and direction come from React.
+
+   CSS handles the animation rather than
+   updating React state every frame.
    ========================================== */
 
 .orbitRotation {
@@ -409,10 +487,15 @@
   border-radius: 50%;
 
   animation-name: orbitSpin;
+
   animation-duration: var(--orbit-duration);
+
   animation-timing-function: linear;
+
   animation-iteration-count: infinite;
+
   animation-direction: var(--orbit-direction);
+
   animation-play-state: var(--play-state);
 }
 
@@ -429,9 +512,10 @@
 /* ==========================================
    TECHNOLOGY NODE POSITIONING
 
-   The node starts at the top of the ring.
-   Rotating around the ring's center positions
-   it at the correct angle.
+   Each node begins at the top of its ring.
+
+   Rotating its positioning container around
+   the center distributes nodes evenly.
    ========================================== */
 
 .nodePosition {
@@ -448,7 +532,7 @@
   transform: rotate(var(--angle));
 }
 
-/* Undo the initial angle and center the node. */
+/* Cancels the initial positioning angle */
 
 .nodeUpright {
   position: absolute;
@@ -466,8 +550,6 @@
    ========================================== */
 
 .node {
-  position: relative;
-
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -476,6 +558,7 @@
   gap: 5px;
 
   width: clamp(42px, 4.5vw, 64px);
+
   aspect-ratio: 1;
 
   padding: 4px;
@@ -490,16 +573,25 @@
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.35);
 
   cursor: pointer;
+
   pointer-events: auto;
 
-  /* Counter-rotation cancels the parent rotation,
-     keeping the technology icons upright. */
+  /* Counter-rotation cancels the parent
+     animation, keeping icons upright. */
 
   animation-name: orbitSpin;
+
   animation-duration: var(--orbit-duration);
+
   animation-timing-function: linear;
+
   animation-iteration-count: infinite;
+
   animation-direction: var(--counter-direction);
+
+  /* Uses the same pause state as the
+     parent orbital rotation. */
+
   animation-play-state: var(--play-state);
 
   transition:
@@ -524,24 +616,40 @@
   white-space: nowrap;
 }
 
-/* Hovered and selected technology */
+/* Selected technology appearance */
 
-.node:hover,
 .selectedNode {
   border-color: var(--technology-color);
 
   background: #102632;
 
-  box-shadow:
-    0 0 22px color-mix(
+  box-shadow: 0 0 22px color-mix(
+    in srgb,
+    var(--technology-color) 25%,
+    transparent
+  );
+}
+
+/* Only apply mouse hover effects on
+   devices that support hovering. */
+
+@media (hover: hover) and (pointer: fine) {
+  .node:hover {
+    border-color: var(--technology-color);
+
+    background: #102632;
+
+    box-shadow: 0 0 22px color-mix(
       in srgb,
       var(--technology-color) 25%,
       transparent
     );
+  }
 }
 
 .node:focus-visible {
   outline: 2px solid #5eead4;
+
   outline-offset: 4px;
 }
 
@@ -630,16 +738,21 @@
   transition: background 200ms ease;
 }
 
-.controlButton:hover {
-  background: rgba(45, 212, 191, 0.15);
+@media (hover: hover) and (pointer: fine) {
+  .controlButton:not(:disabled):hover {
+    background: rgba(45, 212, 191, 0.15);
+  }
 }
 
 .controlButton:focus-visible {
   outline: 2px solid #5eead4;
+
   outline-offset: 3px;
 }
 
-/* Orbital speed slider */
+/* ==========================================
+   ORBITAL SPEED SLIDER
+   ========================================== */
 
 .speedControl {
   display: flex;
@@ -670,6 +783,22 @@
   cursor: pointer;
 }
 
+.speedControl input:focus-visible {
+  outline: 2px solid #5eead4;
+
+  outline-offset: 4px;
+}
+
+/* Disabled motion controls when the visitor
+   prefers reduced motion. */
+
+.controlButton:disabled,
+.speedControl input:disabled {
+  opacity: 0.55;
+
+  cursor: not-allowed;
+}
+
 /* ==========================================
    TECHNOLOGY INSPECTOR
    ========================================== */
@@ -693,13 +822,22 @@
   color: #2dd4bf;
 }
 
-.detailsContent {
+/* Persistent accessibility container */
+
+.detailsRegion {
   flex: 1;
 
+  min-width: 0;
+}
+
+.detailsContent {
   padding-top: 30px;
 
   animation: revealTechnology 350ms ease both;
 }
+
+/* Short entrance animation when selecting
+   a different technology. */
 
 @keyframes revealTechnology {
   from {
@@ -715,7 +853,9 @@
   }
 }
 
-/* Large selected technology icon */
+/* ==========================================
+   SELECTED TECHNOLOGY ICON
+   ========================================== */
 
 .selectedIcon {
   display: grid;
@@ -754,6 +894,10 @@
   height: 42px;
 }
 
+/* ==========================================
+   TECHNOLOGY INFORMATION
+   ========================================== */
+
 .category {
   margin-bottom: 8px;
 
@@ -774,9 +918,13 @@
   font-weight: 700;
 
   letter-spacing: -0.04em;
+
+  overflow-wrap: anywhere;
 }
 
-/* Learning status badge */
+/* ==========================================
+   LEARNING STATUS BADGE
+   ========================================== */
 
 .learningStatus {
   display: inline-flex;
@@ -785,6 +933,7 @@
   gap: 7px;
 
   margin-top: 15px;
+
   padding: 7px 12px;
 
   border: 1px solid rgba(45, 212, 191, 0.15);
@@ -812,6 +961,7 @@
   color: #b0c4d4;
 
   font-size: 14px;
+
   line-height: 1.85;
 }
 
@@ -908,15 +1058,23 @@
   height: 20px;
 }
 
-.quickButton:hover,
 .quickActive {
   border-color: rgba(45, 212, 191, 0.65);
 
   background: rgba(45, 212, 191, 0.1);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .quickButton:hover {
+    border-color: rgba(45, 212, 191, 0.65);
+
+    background: rgba(45, 212, 191, 0.1);
+  }
+}
+
 .quickButton:focus-visible {
   outline: 2px solid #5eead4;
+
   outline-offset: 3px;
 }
 
@@ -927,7 +1085,8 @@
 .statistics {
   display: grid;
 
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
 
   gap: 20px;
 
@@ -964,6 +1123,8 @@
   flex-direction: column;
 
   gap: 6px;
+
+  min-width: 0;
 }
 
 .statCard strong {
@@ -998,6 +1159,9 @@
     padding: 20px;
   }
 
+  /* Hide small orbital labels when there
+     is insufficient space for them. */
+
   .node span {
     display: none;
   }
@@ -1009,7 +1173,8 @@
 
 /* ==========================================
    MOBILE RESPONSIVENESS
-   Stack the orbital visualization and
+
+   Stacks the orbital visualization and
    technology inspector vertically.
    ========================================== */
 
@@ -1037,12 +1202,45 @@
 
   .universe {
     max-width: 550px;
+
+    margin: 10px auto;
   }
+
+  /* Compact orbital nodes for mobile */
 
   .node {
     width: clamp(32px, 8vw, 52px);
 
+    padding: 5px;
+
     border-radius: 11px;
+    /* Helps prevent flickering during orbital rotation. */
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  }
+
+  /* Keep technology icons easy to recognize */
+
+  .node svg {
+  width: 42%;
+  height: auto;
+
+  flex-shrink: 0;
+
+  /* Prevents inline SVG alignment issues. */
+  display: block;
+
+  /* Helps prevent flickering during rotation. */
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  }
+
+  .legend {
+    padding: 5px 0 18px;
+  }
+
+  .controls {
+    padding-top: 16px;
   }
 
   .statistics {
@@ -1120,16 +1318,23 @@
 
 /* ==========================================
    REDUCED-MOTION ACCESSIBILITY
-   Visitors who prefer less movement can still
-   select and explore every technology.
+
+   Visitors who prefer less motion can
+   still explore every technology without
+   continuous orbital animations.
    ========================================== */
 
 @media (prefers-reduced-motion: reduce) {
   .orbitRotation,
   .node,
   .coreRing,
-  .detailsContent {
+  .detailsContent,
+  .core::after {
     animation: none;
+  }
+
+  .core::after {
+    opacity: 0;
   }
 
   .node,
@@ -1140,78 +1345,17 @@
 }
 
 /* ==========================================
-   CENTRAL CORE ENERGY PULSE
-   Creates an expanding energy wave around
-   the central JB logo.
+   MOBILE ORBITAL RENDERING OPTIMIZATION
+   Helps stabilize rotating technology icons
+   on mobile browsers.
    ========================================== */
 
-.core::after {
-  content: "";
-
-  position: absolute;
-  inset: -5px;
-
-  border: 1px solid rgba(45, 212, 191, 0.5);
-  border-radius: 50%;
-
-  pointer-events: none;
-
-  animation: energyPulse 4s ease-out infinite;
-}
-
-@keyframes energyPulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-
-  100% {
-    transform: scale(1.7);
-    opacity: 0;
-  }
-}
-
-/* Accessibility — disable unnecessary motion. */
-@media (prefers-reduced-motion: reduce) {
-  .core::after {
-    animation: none;
-    opacity: 0;
-  }
-}
-
-/* ==========================================
-   MOBILE TECHNOLOGY ICON VISIBILITY
-   Enlarges the icons without increasing
-   the button size or crowding the rings.
-   ========================================== */
-
-@media (max-width: 800px) {
-  .node svg {
-    width: 65%;
-    height: auto;
-  }
-
+  @media (max-width: 800px) {
+  .orbitRotation,
+  .nodeUpright,
   .node {
-    padding: 5px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    }
   }
-}
-
-/* ==========================================
-   MOBILE ORBITAL SPACING
-   Creates a more compact mobile layout
-   while preserving desktop spacing.
-   ========================================== */
-
-@media (max-width: 800px) {
-  .universe {
-    margin: 10px auto;
-  }
-
-  .legend {
-    padding: 5px 0 18px;
-  }
-
-  .controls {
-    padding-top: 16px;
-  }
-}
+  
