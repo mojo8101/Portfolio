@@ -74,6 +74,8 @@ export async function POST(request: Request) {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
+      // Avoid leaving the request hanging if Resend is slow or unreachable.
+      signal: AbortSignal.timeout(10000),
       body: JSON.stringify({
         from,
         to: [recipient],
