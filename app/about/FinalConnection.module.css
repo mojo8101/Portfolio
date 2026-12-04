@@ -1,0 +1,1752 @@
+/* ==========================================
+   PHASE 07 — THE FINAL CONNECTION
+
+   Digital Nexus visual theme.
+
+   All visual effects are created with CSS.
+   No additional animation libraries required.
+   ========================================== */
+
+
+/* ==========================================
+   SECTION LAYOUT
+   ========================================== */
+
+.section {
+  position: relative;
+
+  width: 100%;
+  padding: 120px 24px 80px;
+
+  color: #f8fafc;
+
+  scroll-margin-top: 110px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1400px;
+
+  margin-inline: auto;
+}
+
+
+/* ==========================================
+   SECTION HEADING
+   ========================================== */
+
+.heading {
+  margin-bottom: 52px;
+}
+
+.sectionLabel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  margin-bottom: 24px;
+
+  color: #5eead4;
+
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.labelLine {
+  width: 36px;
+  height: 1px;
+
+  background: #2dd4bf;
+
+  box-shadow: 0 0 12px #2dd4bf;
+}
+
+.heading h2 {
+  margin: 0;
+
+  font-size: clamp(36px, 5vw, 68px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -2px;
+}
+
+.heading h2 span {
+  background: linear-gradient(
+    110deg,
+    #5eead4,
+    #22d3ee,
+    #38bdf8
+  );
+
+  background-clip: text;
+  -webkit-background-clip: text;
+
+  color: transparent;
+}
+
+.heading p {
+  max-width: 720px;
+
+  margin-top: 24px;
+
+  color: #94a3b8;
+
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+
+/* ==========================================
+   MAIN COMMUNICATION PANEL
+   ========================================== */
+
+.connectionPanel {
+  overflow: hidden;
+
+  border: 1px solid rgba(45, 212, 191, 0.18);
+  border-radius: 24px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(11, 32, 43, 0.92),
+    rgba(5, 12, 25, 0.94)
+  );
+
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
+
+  transition:
+    border-color 500ms ease,
+    box-shadow 500ms ease;
+}
+
+
+/* Activated when the contact button
+   receives mouse, touch or keyboard input. */
+
+.activePanel {
+  border-color: rgba(45, 212, 191, 0.45);
+
+  box-shadow:
+    0 0 60px rgba(45, 212, 191, 0.08),
+    inset 0 0 40px rgba(45, 212, 191, 0.025);
+}
+
+
+/* ==========================================
+   PANEL STATUS BAR
+   ========================================== */
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+  padding: 22px 28px;
+
+  border-bottom: 1px solid rgba(45, 212, 191, 0.12);
+
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.systemStatus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  color: #5eead4;
+}
+
+.systemId {
+  color: #94a3b8;
+}
+
+.statusDot {
+  display: inline-block;
+
+  width: 7px;
+  height: 7px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #2dd4bf;
+
+  box-shadow: 0 0 12px #2dd4bf;
+
+  animation: statusPulse 3s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+
+/* ==========================================
+   TWO COLUMN INTERFACE
+   ========================================== */
+
+.panelBody {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+}
+
+
+/* ==========================================
+   LEFT VISUAL SECTION
+   ========================================== */
+
+.visualSection {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+
+  padding: 30px 24px;
+
+  border-right: 1px solid rgba(45, 212, 191, 0.12);
+
+  background: radial-gradient(
+    ellipse at center,
+    rgba(20, 184, 166, 0.065),
+    transparent 70%
+  );
+}
+
+.visualMetadata {
+  display: flex;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  width: 100%;
+
+  color: #94a3b8;
+
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+}
+
+
+/* ==========================================
+   DIGITAL CORE STAGE
+
+   Aspect ratio keeps the stage perfectly
+   square regardless of screen width.
+   ========================================== */
+
+.coreStage {
+  position: relative;
+  isolation: isolate;
+
+  display: grid;
+  place-items: center;
+
+  width: min(100%, 440px);
+
+  aspect-ratio: 1 / 1;
+
+  margin: 20px auto 0;
+}
+
+
+/* ==========================================
+   CORE BACKGROUND ILLUMINATION
+   ========================================== */
+
+.coreGlow {
+  position: absolute;
+  z-index: -1;
+
+  width: 100%;
+  height: 100%;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(45, 212, 191, 0.16),
+    rgba(34, 211, 238, 0.04) 45%,
+    transparent 70%
+  );
+
+  opacity: 0.8;
+
+  transform: scale(0.9);
+
+  transition:
+    opacity 600ms ease,
+    transform 600ms ease;
+}
+
+.activePanel .coreGlow {
+  opacity: 1;
+
+  transform: scale(1.15);
+}
+
+
+/* ==========================================
+   RADAR GRID
+   ========================================== */
+
+.radarGrid {
+  position: absolute;
+
+  inset: 7%;
+
+  border-radius: 50%;
+
+  background-image:
+    linear-gradient(
+      rgba(45, 212, 191, 0.045) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(45, 212, 191, 0.045) 1px,
+      transparent 1px
+    );
+
+  background-size: 24px 24px;
+
+  mask-image: radial-gradient(
+    circle,
+    black 15%,
+    transparent 72%
+  );
+
+  pointer-events: none;
+}
+
+
+/* ==========================================
+   CROSSHAIR LINES
+   ========================================== */
+
+.crosshairHorizontal,
+.crosshairVertical {
+  position: absolute;
+
+  background: rgba(45, 212, 191, 0.13);
+
+  pointer-events: none;
+}
+
+.crosshairHorizontal {
+  width: 94%;
+  height: 1px;
+}
+
+.crosshairVertical {
+  width: 1px;
+  height: 94%;
+}
+
+
+/* ==========================================
+   SIGNAL TRANSMISSION PULSES
+   ========================================== */
+
+.signalPulse,
+.signalPulseTwo,
+.signalPulseThree {
+  position: absolute;
+
+  width: 38%;
+
+  aspect-ratio: 1 / 1;
+
+  border: 1px solid rgba(45, 212, 191, 0.3);
+  border-radius: 50%;
+
+  opacity: 0;
+
+  pointer-events: none;
+
+  animation: signalTransmission 6s linear infinite;
+}
+
+.signalPulseTwo {
+  animation-delay: 2s;
+}
+
+.signalPulseThree {
+  animation-delay: 4s;
+}
+
+@keyframes signalTransmission {
+  0% {
+    opacity: 0;
+
+    transform: scale(0.9);
+  }
+
+  15% {
+    opacity: 0.45;
+  }
+
+  100% {
+    opacity: 0;
+
+    transform: scale(2.5);
+  }
+}
+
+
+/* ==========================================
+   OUTER RADAR RING
+   ========================================== */
+
+.outerRing {
+  position: absolute;
+
+  width: 88%;
+
+  aspect-ratio: 1 / 1;
+
+  border: 1px dashed rgba(45, 212, 191, 0.22);
+  border-radius: 50%;
+
+  animation: rotateClockwise 90s linear infinite;
+}
+
+
+/* ==========================================
+   ORBITAL RINGS
+
+   Different ring sizes and rotation
+   directions create layered motion.
+   ========================================== */
+
+.orbitOne,
+.orbitTwo,
+.orbitThree {
+  position: absolute;
+
+  aspect-ratio: 1 / 1;
+
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+
+/* First orbit */
+
+.orbitOne {
+  width: 78%;
+
+  border: 1px solid rgba(45, 212, 191, 0.16);
+  border-top-color: #2dd4bf;
+
+  animation: rotateClockwise 18s linear infinite;
+}
+
+
+/* Second orbit */
+
+.orbitTwo {
+  width: 66%;
+
+  border: 1px solid rgba(34, 211, 238, 0.12);
+  border-right-color: #22d3ee;
+
+  animation: rotateCounterClockwise 13s linear infinite;
+}
+
+
+/* Third orbit */
+
+.orbitThree {
+  width: 54%;
+
+  border: 1px dashed rgba(45, 212, 191, 0.25);
+  border-bottom-color: #99f6e4;
+
+  animation: rotateClockwise 10s linear infinite;
+}
+
+
+/* Small illuminated orbital nodes */
+
+.orbitNode {
+  position: absolute;
+
+  top: -4px;
+  left: calc(50% - 4px);
+
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: #99f6e4;
+
+  box-shadow:
+    0 0 8px #2dd4bf,
+    0 0 18px #2dd4bf;
+
+  transition: box-shadow 500ms ease;
+}
+
+.orbitTwo .orbitNode {
+  top: calc(50% - 4px);
+  left: auto;
+  right: -4px;
+
+  background: #22d3ee;
+}
+
+.orbitThree .orbitNode {
+  top: auto;
+  bottom: -4px;
+
+  width: 6px;
+  height: 6px;
+}
+
+
+/* Rotation animations */
+
+@keyframes rotateClockwise {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rotateCounterClockwise {
+  from {
+    transform: rotate(360deg);
+  }
+
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+
+/* ==========================================
+   ACTIVE ORBIT EFFECTS
+
+   Keep the animation durations unchanged.
+
+   Changing animation speed during hover
+   can cause visible rotation jumps.
+
+   Instead, increase illumination smoothly.
+   ========================================== */
+
+.activePanel .orbitNode {
+  box-shadow:
+    0 0 12px #5eead4,
+    0 0 24px #2dd4bf,
+    0 0 36px rgba(45, 212, 191, 0.4);
+}
+
+.activePanel .orbitOne {
+  border-top-color: #ccfbf1;
+}
+
+.activePanel .orbitTwo {
+  border-right-color: #a5f3fc;
+}
+
+
+/* ==========================================
+   INNER STATIONARY RING
+   ========================================== */
+
+.innerRing {
+  position: absolute;
+
+  width: 44%;
+
+  aspect-ratio: 1 / 1;
+
+  border: 1px solid rgba(45, 212, 191, 0.4);
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 25px rgba(45, 212, 191, 0.08),
+    inset 0 0 25px rgba(45, 212, 191, 0.06);
+
+  transition:
+    transform 500ms ease,
+    box-shadow 500ms ease;
+}
+
+.activePanel .innerRing {
+  transform: scale(1.06);
+
+  box-shadow:
+    0 0 30px rgba(45, 212, 191, 0.2),
+    inset 0 0 25px rgba(45, 212, 191, 0.12);
+}
+
+
+/* ==========================================
+   CENTRAL DIGITAL SPHERE
+   ========================================== */
+
+.coreSphere {
+  position: relative;
+
+  display: grid;
+  place-items: center;
+
+  width: 36%;
+
+  aspect-ratio: 1 / 1;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(94, 234, 212, 0.65);
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle at 35% 25%,
+    #1c5159,
+    #0c2834 40%,
+    #041019 75%
+  );
+
+  box-shadow:
+    0 0 25px rgba(45, 212, 191, 0.18),
+    0 0 60px rgba(45, 212, 191, 0.08),
+    inset 0 0 25px rgba(45, 212, 191, 0.12);
+
+  transition:
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 600ms ease;
+}
+
+.activePanel .coreSphere {
+  transform: scale(1.08);
+
+  box-shadow:
+    0 0 35px rgba(45, 212, 191, 0.35),
+    0 0 80px rgba(45, 212, 191, 0.15),
+    inset 0 0 30px rgba(45, 212, 191, 0.2);
+}
+
+
+/* Glass reflection inside the sphere */
+
+.sphereReflection {
+  position: absolute;
+
+  top: 0;
+  left: 10%;
+
+  width: 80%;
+  height: 45%;
+
+  border-radius: 50%;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+
+  pointer-events: none;
+}
+
+
+/* ==========================================
+   JB LOGO
+   ========================================== */
+
+.logoWrapper {
+  position: relative;
+  z-index: 1;
+
+  display: grid;
+  place-items: center;
+
+  width: 65%;
+  height: 65%;
+}
+
+.logo {
+  width: 100%;
+  height: auto;
+
+  object-fit: contain;
+
+  filter: drop-shadow(
+    0 0 12px rgba(45, 212, 191, 0.5)
+  );
+
+  transition: filter 500ms ease;
+}
+
+.activePanel .logo {
+  filter: drop-shadow(
+    0 0 20px rgba(45, 212, 191, 0.8)
+  );
+}
+
+
+/* ==========================================
+   RADAR DIRECTION MARKERS
+   ========================================== */
+
+.markerTop,
+.markerRight,
+.markerBottom,
+.markerLeft {
+  position: absolute;
+
+  color: rgba(94, 234, 212, 0.6);
+
+  font-family: monospace;
+  font-size: 9px;
+}
+
+.markerTop {
+  top: 0;
+  left: 50%;
+
+  transform: translateX(-50%);
+}
+
+.markerRight {
+  top: 50%;
+  right: 0;
+
+  transform: translateY(-50%);
+}
+
+.markerBottom {
+  bottom: 0;
+  left: 50%;
+
+  transform: translateX(-50%);
+}
+
+.markerLeft {
+  top: 50%;
+  left: 0;
+
+  transform: translateY(-50%);
+}
+
+
+/* ==========================================
+   SIGNAL STATUS
+   ========================================== */
+
+.signalStatus {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 16px;
+
+  width: 100%;
+
+  margin-top: 18px;
+}
+
+.signalLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  color: #5eead4;
+
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+
+  text-align: center;
+}
+
+
+/* ==========================================
+   ANIMATED SIGNAL BARS
+   ========================================== */
+
+.signalBars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 5px;
+
+  height: 50px;
+}
+
+.signalBar {
+  width: 3px;
+
+  border-radius: 4px;
+
+  background: linear-gradient(
+    to top,
+    #0f766e,
+    #5eead4
+  );
+
+  opacity: 0.55;
+
+  animation: signalWave 2.4s ease-in-out infinite;
+
+  transition:
+    opacity 400ms ease,
+    background 400ms ease;
+}
+
+.activePanel .signalBar {
+  opacity: 1;
+
+  background: linear-gradient(
+    to top,
+    #14b8a6,
+    #a5f3fc
+  );
+}
+
+@keyframes signalWave {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.signalCaption {
+  color: #94a3b8;
+
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+
+/* ==========================================
+   CONNECTION ACTIVATION
+
+   A short outward flash when the contact
+   button is activated.
+
+   Navigation is not artificially delayed.
+   ========================================== */
+
+.connectingPanel .coreGlow {
+  animation: connectionFlash 600ms ease-out;
+}
+
+@keyframes connectionFlash {
+  0% {
+    opacity: 1;
+
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 1;
+
+    transform: scale(1.4);
+  }
+
+  100% {
+    opacity: 0.5;
+
+    transform: scale(1.15);
+  }
+}
+
+
+/* ==========================================
+   RIGHT CONTENT SECTION
+   ========================================== */
+
+.contentSection {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  min-width: 0;
+
+  padding: 52px;
+}
+
+.contentLabel {
+  margin-bottom: 22px;
+
+  color: #5eead4;
+
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.contentSection h3 {
+  margin: 0;
+
+  font-size: clamp(30px, 3.8vw, 52px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+}
+
+.contentSection h3 span {
+  color: #5eead4;
+}
+
+.description {
+  display: flex;
+  flex-direction: column;
+
+  gap: 16px;
+
+  margin-top: 26px;
+
+  color: #a3b4c6;
+
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.description p {
+  margin: 0;
+}
+
+
+/* ==========================================
+   PROFESSIONAL AVAILABILITY
+   ========================================== */
+
+.availability {
+  display: flex;
+  align-items: center;
+
+  gap: 16px;
+
+  margin-top: 30px;
+  padding: 18px;
+
+  border: 1px solid rgba(52, 211, 153, 0.14);
+  border-radius: 10px;
+
+  background: rgba(52, 211, 153, 0.035);
+}
+
+.availabilityDot {
+  width: 10px;
+  height: 10px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #34d399;
+
+  box-shadow:
+    0 0 10px rgba(52, 211, 153, 0.7),
+    0 0 20px rgba(52, 211, 153, 0.3);
+
+  animation: availabilityPulse 3s ease-in-out infinite;
+}
+
+@keyframes availabilityPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.availability > div {
+  display: flex;
+  flex-direction: column;
+
+  gap: 6px;
+}
+
+.availability strong {
+  color: #a7f3d0;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.availability > div > span {
+  color: #94a3b8;
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+
+/* ==========================================
+   PRIMARY CONTACT BUTTON
+   ========================================== */
+
+.contactButton {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  gap: 18px;
+
+  width: 100%;
+  min-height: 82px;
+
+  margin-top: 28px;
+  padding: 18px 22px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  border-radius: 12px;
+
+  background: linear-gradient(
+    110deg,
+    rgba(20, 184, 166, 0.15),
+    rgba(34, 211, 238, 0.05)
+  );
+
+  color: #ccfbf1;
+
+  text-decoration: none;
+
+  transition:
+    border-color 350ms ease,
+    background 350ms ease,
+    box-shadow 350ms ease,
+    transform 350ms ease;
+}
+
+
+/* Decorative light sweep */
+
+.contactButton::before {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(94, 234, 212, 0.1) 50%,
+    transparent 80%
+  );
+
+  transform: translateX(-120%);
+
+  transition: transform 700ms ease;
+
+  pointer-events: none;
+}
+
+.contactButton:hover::before,
+.contactButton:focus-visible::before {
+  transform: translateX(120%);
+}
+
+.contactButton:hover,
+.contactButton:focus-visible {
+  border-color: #5eead4;
+
+  background: linear-gradient(
+    110deg,
+    rgba(20, 184, 166, 0.25),
+    rgba(34, 211, 238, 0.1)
+  );
+
+  box-shadow:
+    0 0 30px rgba(45, 212, 191, 0.12),
+    inset 0 0 20px rgba(45, 212, 191, 0.05);
+}
+
+.contactButton:active {
+  transform: scale(0.98);
+}
+
+.buttonIcon {
+  display: grid;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+
+  flex-shrink: 0;
+
+  border: 1px solid rgba(45, 212, 191, 0.3);
+  border-radius: 9px;
+
+  background: rgba(45, 212, 191, 0.08);
+
+  color: #5eead4;
+
+  font-size: 26px;
+}
+
+.buttonText {
+  display: flex;
+  flex-direction: column;
+
+  gap: 6px;
+
+  min-width: 0;
+}
+
+.buttonText strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.buttonText small {
+  color: #5eead4;
+
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.buttonArrow {
+  margin-left: auto;
+
+  color: #5eead4;
+
+  font-size: 24px;
+
+  transition: transform 300ms ease;
+}
+
+.contactButton:hover .buttonArrow,
+.contactButton:focus-visible .buttonArrow {
+  transform: translateX(5px);
+}
+
+
+/* ==========================================
+   SOCIAL CONNECTION PATHWAYS
+   ========================================== */
+
+.socialSection {
+  margin-top: 30px;
+}
+
+.socialHeading {
+  display: block;
+
+  margin-bottom: 14px;
+
+  color: #94a3b8;
+
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+}
+
+/* ==========================================
+   ADAPTIVE SOCIAL LINK GRID
+
+   One link: occupies the entire width.
+   Two links: automatically share the space.
+   ========================================== */
+
+.socialGrid {
+  display: grid;
+
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 180px), 1fr)
+  );
+
+  gap: 12px;
+}
+
+.socialLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  min-width: 0;
+  min-height: 72px;
+
+  padding: 16px;
+
+  border: 1px solid rgba(45, 212, 191, 0.12);
+  border-radius: 9px;
+
+  background: rgba(5, 15, 27, 0.4);
+
+  color: #f8fafc;
+
+  text-decoration: none;
+
+  transition:
+    border-color 300ms ease,
+    background 300ms ease;
+}
+
+.socialLink:hover {
+  border-color: rgba(45, 212, 191, 0.45);
+
+  background: rgba(45, 212, 191, 0.07);
+}
+
+.socialLink > div {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.socialLink small {
+  color: #94a3b8;
+
+  font-family: monospace;
+  font-size: 8px;
+  letter-spacing: 0.5px;
+
+  overflow-wrap: anywhere;
+}
+
+.socialLink strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.socialLink > span {
+  color: #5eead4;
+
+  font-size: 18px;
+}
+
+
+/* ==========================================
+   PANEL FOOTER
+   ========================================== */
+
+.panelFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  padding: 22px 28px;
+
+  border-top: 1px solid rgba(45, 212, 191, 0.12);
+
+  background: rgba(5, 12, 25, 0.35);
+
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+}
+
+.footerStatus {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  color: #5eead4;
+}
+
+.footerCenter {
+  color: #94a3b8;
+}
+
+.footerId {
+  color: #94a3b8;
+
+  white-space: nowrap;
+}
+
+
+/* ==========================================
+   FINAL PERSONAL SIGNATURE
+   ========================================== */
+
+.signature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  margin-top: 80px;
+
+  text-align: center;
+}
+
+.signatureDivider {
+  display: flex;
+  align-items: center;
+
+  gap: 18px;
+
+  width: min(100%, 320px);
+
+  margin-bottom: 36px;
+}
+
+.signatureDivider > span:not(.dividerDiamond) {
+  flex: 1;
+
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(45, 212, 191, 0.4),
+    transparent
+  );
+}
+
+.dividerDiamond {
+  width: 7px;
+  height: 7px;
+
+  border: 1px solid #5eead4;
+
+  transform: rotate(45deg);
+
+  box-shadow: 0 0 12px rgba(45, 212, 191, 0.5);
+}
+
+.signature p {
+  margin: 0;
+
+  color: #cbd5e1;
+
+  font-family: monospace;
+  font-size: clamp(12px, 1.5vw, 16px);
+  letter-spacing: 3px;
+  line-height: 2;
+}
+
+.signature p span {
+  color: #5eead4;
+}
+
+.signatureLogo {
+  display: grid;
+  place-items: center;
+
+  width: 82px;
+  height: 82px;
+
+  margin-top: 30px;
+
+  border: 1px solid rgba(45, 212, 191, 0.2);
+  border-radius: 50%;
+
+  background: rgba(11, 32, 43, 0.65);
+
+  box-shadow: 0 0 30px rgba(45, 212, 191, 0.08);
+}
+
+.signatureLogo img {
+  width: 56px;
+  height: 56px;
+
+  object-fit: contain;
+}
+
+.signatureName {
+  margin-top: 22px;
+
+  color: #f8fafc;
+
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.signatureCaption {
+  margin-top: 10px;
+
+  color: #94a3b8;
+
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.endLabel {
+  margin-top: 40px;
+
+  color: #94a3b8;
+
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+
+/* ==========================================
+   KEYBOARD ACCESSIBILITY
+   ========================================== */
+
+.contactButton:focus-visible,
+.socialLink:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 4px;
+}
+
+
+/* ==========================================
+   TABLET RESPONSIVENESS
+   ========================================== */
+
+@media (max-width: 1024px) {
+  .section {
+    padding: 90px 24px 70px;
+  }
+
+  .contentSection {
+    padding: 34px;
+  }
+
+  .visualSection {
+    padding: 24px 20px;
+  }
+
+  .contactButton {
+    gap: 12px;
+
+    padding: 16px;
+  }
+
+  .socialGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+
+   Moves the digital signal core above
+   the contact information.
+   ========================================== */
+
+@media (max-width: 768px) {
+  .section {
+    padding: 80px 18px 60px;
+
+    scroll-margin-top: 100px;
+  }
+
+  .heading {
+    margin-bottom: 36px;
+
+    text-align: center;
+  }
+
+  .sectionLabel {
+    justify-content: center;
+
+    font-size: 9px;
+    letter-spacing: 1.2px;
+  }
+
+  .labelLine {
+    width: 22px;
+  }
+
+  .heading h2 {
+    font-size: clamp(32px, 8vw, 46px);
+    letter-spacing: -1.5px;
+  }
+
+  .heading p {
+    margin-top: 20px;
+
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .connectionPanel {
+    border-radius: 18px;
+  }
+
+  .panelHeader {
+    gap: 10px;
+
+    padding: 18px 16px;
+
+    font-size: 8px;
+    letter-spacing: 0.7px;
+  }
+
+  .panelBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .visualSection {
+    padding: 24px 18px 30px;
+
+    border-right: none;
+    border-bottom: 1px solid rgba(45, 212, 191, 0.12);
+  }
+
+  .visualMetadata {
+    font-size: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .coreStage {
+    width: min(100%, 340px);
+
+    margin-top: 22px;
+  }
+
+  .signalStatus {
+    gap: 12px;
+
+    margin-top: 12px;
+  }
+
+  .signalLabel {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .signalBars {
+    gap: 4px;
+  }
+
+  .signalBar {
+    width: 2px;
+  }
+
+  .contentSection {
+    padding: 32px 22px;
+  }
+
+  .contentLabel {
+    margin-bottom: 18px;
+
+    text-align: center;
+  }
+
+  .contentSection h3 {
+    font-size: clamp(29px, 7vw, 40px);
+
+    text-align: center;
+  }
+
+  .description {
+    margin-top: 22px;
+
+    font-size: 14px;
+    line-height: 1.8;
+
+    text-align: center;
+  }
+
+  .availability {
+    gap: 12px;
+
+    margin-top: 26px;
+    padding: 16px;
+  }
+
+  .contactButton {
+    min-height: 76px;
+
+    margin-top: 20px;
+    padding: 14px;
+  }
+
+  .buttonIcon {
+    width: 36px;
+    height: 36px;
+
+    font-size: 22px;
+  }
+
+  .buttonText strong {
+    font-size: 14px;
+  }
+
+  .buttonText small {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .buttonArrow {
+    font-size: 20px;
+  }
+
+  .socialGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .socialLink {
+    padding: 12px;
+  }
+
+  .panelFooter {
+    padding: 18px 16px;
+
+    font-size: 8px;
+    letter-spacing: 0.6px;
+  }
+
+  .footerCenter {
+    display: none;
+  }
+
+  .signature {
+    margin-top: 60px;
+  }
+
+  .signature p {
+    letter-spacing: 2px;
+  }
+
+  .signatureCaption {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+}
+
+
+/* ==========================================
+   EXTRA SMALL MOBILE SCREENS
+   ========================================== */
+
+@media (max-width: 380px) {
+  .section {
+    padding-inline: 14px;
+  }
+
+  .sectionLabel {
+    gap: 8px;
+
+    font-size: 8px;
+    letter-spacing: 0.8px;
+  }
+
+  .contentSection {
+    padding-inline: 16px;
+  }
+
+  .visualSection {
+    padding-inline: 14px;
+  }
+
+  .contactButton {
+    gap: 10px;
+
+    padding-inline: 12px;
+  }
+
+  .buttonText strong {
+    font-size: 12px;
+  }
+
+  .buttonText small {
+    font-size: 7px;
+  }
+
+  .socialGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .availability > div > span {
+    font-size: 10px;
+  }
+
+  .signature p {
+    letter-spacing: 1.5px;
+  }
+}
+
+
+/* ==========================================
+   TOUCH DEVICE SUPPORT
+
+   Prevents unnecessary hover movement
+   on touch-only devices.
+   ========================================== */
+
+@media (hover: none) {
+  .contactButton:hover .buttonArrow {
+    transform: none;
+  }
+}
+
+
+/* ==========================================
+   REDUCED MOTION ACCESSIBILITY
+
+   Respects the user's operating system
+   preference for reduced animations.
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .section *,
+  .section *::before,
+  .section *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .signalPulse,
+  .signalPulseTwo,
+  .signalPulseThree {
+    display: none;
+  }
+
+  .contactButton:active {
+    transform: none;
+  }
+
+  .activePanel .coreSphere,
+  .activePanel .coreGlow,
+  .activePanel .innerRing {
+    transform: none;
+  }
+}

@@ -1,0 +1,931 @@
+/* ==========================================
+   PHASE 05 — EXPERIMENTAL ZONE
+
+   Matches the existing Digital Nexus theme.
+   ========================================== */
+
+.section {
+  position: relative;
+  width: 100%;
+  padding: 110px 24px;
+  scroll-margin-top: 110px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* ==========================================
+   SECTION INTRODUCTION
+   ========================================== */
+
+.sectionHeader {
+  margin-bottom: 42px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  margin-bottom: 22px;
+
+  color: #5eead4;
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.eyebrow > span {
+  width: 32px;
+  height: 1px;
+  background: #2dd4bf;
+  box-shadow: 0 0 12px #2dd4bf66;
+}
+
+.sectionHeader h2 {
+  margin: 0;
+
+  color: #f8fafc;
+  font-size: clamp(36px, 5vw, 66px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+
+.sectionHeader h2 span {
+  background: linear-gradient(
+    110deg,
+    #5eead4,
+    #22d3ee,
+    #38bdf8
+  );
+
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.sectionHeader p {
+  max-width: 650px;
+  margin-top: 22px;
+
+  color: #94a9ba;
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+/* ==========================================
+   GALLERY HEADER
+   ========================================== */
+
+.galleryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  padding: 18px 0;
+
+  border-bottom: 1px solid #2dd4bf20;
+  margin-bottom: 24px;
+
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  color: #64748b;
+}
+
+.galleryStatus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  color: #5eead4;
+}
+
+.statusDot {
+  display: inline-block;
+  flex-shrink: 0;
+
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+  background: #2dd4bf;
+
+  box-shadow: 0 0 12px #2dd4bf;
+}
+
+/* ==========================================
+   RESPONSIVE EXPERIMENT GRID
+   ========================================== */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* ==========================================
+   REUSABLE EXPERIMENT CARDS
+   ========================================== */
+
+.card {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  background: linear-gradient(
+    145deg,
+    rgba(11, 35, 45, 0.92),
+    rgba(7, 16, 29, 0.96)
+  );
+
+  border: 1px solid rgba(45, 212, 191, 0.17);
+  border-radius: 20px;
+
+  overflow: hidden;
+
+  transition:
+    border-color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    border-color: rgba(45, 212, 191, 0.45);
+
+    box-shadow:
+      0 0 30px rgba(45, 212, 191, 0.06);
+  }
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+
+  padding: 18px;
+
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #94a3b8;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  font-size: 9px;
+  color: #5eead4;
+}
+
+.status .statusDot {
+  width: 5px;
+  height: 5px;
+}
+
+/* ==========================================
+   INTERACTIVE EXPERIMENT STAGE
+
+   Reusable grid background for every module.
+   ========================================== */
+
+.stage {
+  position: relative;
+  height: 240px;
+  margin: 0 14px;
+
+  overflow: hidden;
+
+  border: 1px solid #2dd4bf15;
+  border-radius: 13px;
+
+  background-color: #050e1a;
+
+  background-image:
+    radial-gradient(
+      ellipse at center,
+      #0e74901c,
+      transparent 70%
+    ),
+    linear-gradient(
+      #2dd4bf07 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      #2dd4bf07 1px,
+      transparent 1px
+    );
+
+  background-size:
+    100% 100%,
+    24px 24px,
+    24px 24px;
+}
+
+/* ==========================================
+   EXPERIMENT INFORMATION
+   ========================================== */
+
+.cardContent {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+
+  padding: 24px 20px;
+}
+
+.category {
+  color: #2dd4bf;
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.cardContent h3 {
+  margin: 12px 0;
+
+  color: #f1f5f9;
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: -0.6px;
+}
+
+.cardContent p {
+  margin: 0 0 22px;
+
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.technology {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  margin-top: auto;
+  padding-top: 16px;
+
+  border-top: 1px solid #2dd4bf14;
+
+  color: #9db4c4;
+  font-size: 11px;
+}
+
+.codeIcon {
+  color: #2dd4bf;
+  font-family: monospace;
+  font-size: 14px;
+}
+
+/* ==========================================
+   SHARED INTERACTIVE CONTROLS
+   ========================================== */
+
+.controlRow {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.controlButton,
+.smallButton {
+  min-height: 40px;
+
+  padding: 9px 13px;
+
+  background: #0b1e2a;
+  border: 1px solid #2dd4bf25;
+  border-radius: 7px;
+
+  color: #a5c6ce;
+  font-family: inherit;
+  font-size: 11px;
+
+  cursor: pointer;
+
+  transition:
+    background 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.controlButton:hover,
+.smallButton:hover,
+.selected {
+  color: #99f6e4;
+  background: #2dd4bf15;
+  border-color: #2dd4bf80;
+}
+
+.section button:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 4px;
+}
+
+.stageHint {
+  position: absolute;
+  bottom: 15px;
+
+  width: 100%;
+
+  text-align: center;
+
+  color: #64748b;
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+
+  pointer-events: none;
+}
+
+/* ==========================================
+   EXPERIMENT 01 — MAGNETIC FIELD
+   ========================================== */
+
+.magneticArea {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+}
+
+.magneticRingOne,
+.magneticRingTwo,
+.magneticRingThree {
+  position: absolute;
+
+  border: 1px solid #2dd4bf25;
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+.magneticRingOne {
+  width: 100px;
+  height: 100px;
+}
+
+.magneticRingTwo {
+  width: 150px;
+  height: 150px;
+}
+
+.magneticRingThree {
+  width: 200px;
+  height: 200px;
+
+  border-style: dashed;
+}
+
+/* ==========================================
+   MAGNETIC BUTTON
+
+   JavaScript now handles movement smoothing.
+   CSS only animates visual styling.
+   ========================================== */
+
+.magneticButton {
+  position: relative;
+  z-index: 2;
+
+  min-height: 44px;
+  padding: 14px 22px;
+
+  background: #103b42;
+
+  border: 1px solid #2dd4bf;
+  border-radius: 9px;
+
+  color: #99f6e4;
+
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+
+  box-shadow: 0 0 25px #2dd4bf25;
+
+  cursor: pointer;
+
+  /* Starting position */
+  transform: translate3d(0, 0, 0);
+
+  /* Helps optimize transform animations */
+  will-change: transform;
+
+  /* Do NOT transition transform here.
+     JavaScript already handles that movement. */
+
+  transition:
+    background 250ms ease,
+    border-color 250ms ease,
+    box-shadow 250ms ease,
+    color 250ms ease;
+}
+
+/* ==========================================
+   ACTIVE MAGNETIC FIELD
+   ========================================== */
+
+.magneticButton[aria-pressed="true"] {
+  background: #2dd4bf;
+  color: #042f2e;
+
+  box-shadow:
+    0 0 20px #2dd4bf66,
+    0 0 45px #2dd4bf33;
+}
+
+/* ==========================================
+   DESKTOP HOVER EFFECT
+   ========================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  .magneticButton:hover {
+    border-color: #99f6e4;
+
+    box-shadow:
+      0 0 20px #2dd4bf55,
+      0 0 40px #2dd4bf22;
+  }
+}
+
+/* ==========================================
+   MOBILE OPTIMIZATION
+   ========================================== */
+
+@media (pointer: coarse) {
+  .magneticButton {
+    will-change: auto;
+  }
+}
+
+
+/* ==========================================
+   EXPERIMENT 02 — PARTICLE ENGINE
+   ========================================== */
+
+.particleArea {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.particleCanvas {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  /* Preserve natural mobile scrolling. */
+  touch-action: pan-y;
+}
+
+.particleArea .smallButton {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+
+  background: #071723e8;
+}
+
+/* ==========================================
+   EXPERIMENT 03 — TYPOGRAPHY ENGINE
+   ========================================== */
+
+.typographyArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 42px;
+
+  width: 100%;
+  height: 100%;
+}
+
+.experimentalText {
+  display: flex;
+  justify-content: center;
+
+  font-size: clamp(25px, 3vw, 42px);
+  font-weight: 800;
+  letter-spacing: 3px;
+
+  color: #5eead4;
+
+  text-shadow: 0 0 22px #2dd4bf55;
+}
+
+.experimentalText span {
+  display: inline-block;
+}
+
+.wave span {
+  animation: textWave 1.6s ease-in-out infinite;
+}
+
+.pulse span {
+  animation: textPulse 1.8s ease-in-out infinite;
+}
+
+.glitch span {
+  animation: textGlitch 2.5s linear infinite;
+}
+
+@keyframes textWave {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes textPulse {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes textGlitch {
+  0%,
+  85%,
+  100% {
+    transform: translate(0);
+  }
+
+  90% {
+    transform: translate(3px, -2px);
+    text-shadow: -3px 0 #38bdf8;
+  }
+
+  95% {
+    transform: translate(-3px, 2px);
+    text-shadow: 3px 0 #a78bfa;
+  }
+}
+
+/* ==========================================
+   EXPERIMENT 04 — GRAVITY SANDBOX
+   ========================================== */
+
+.gravityArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+}
+
+.gravityChamber {
+  position: relative;
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+
+  width: 100%;
+  height: 160px;
+}
+
+.gravityBall {
+  position: relative;
+
+  width: 34px;
+  height: 34px;
+
+  border: 1px solid #99f6e4;
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle at 35% 30%,
+    #ccfbf1,
+    #2dd4bf 40%,
+    #0f766e
+  );
+
+  box-shadow: 0 0 22px #2dd4bf66;
+
+  will-change: transform;
+}
+
+.gravityFloor {
+  position: absolute;
+  bottom: 0;
+
+  width: 85%;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #2dd4bf,
+    transparent
+  );
+
+  box-shadow: 0 0 10px #2dd4bf;
+}
+
+/* ==========================================
+   EXPERIMENT 05 — SPATIAL GEOMETRY
+   ========================================== */
+
+.geometryArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+
+  width: 100%;
+  height: 100%;
+}
+
+.cubeScene {
+  display: grid;
+  place-items: center;
+
+  width: 150px;
+  height: 135px;
+
+  perspective: 650px;
+}
+
+.cube {
+  position: relative;
+
+  width: 78px;
+  height: 78px;
+
+  transform-style: preserve-3d;
+
+  transition: transform 650ms
+    cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cubeFace {
+  position: absolute;
+  inset: 0;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid #2dd4bf99;
+
+  background: #0e749040;
+
+  color: #99f6e4;
+  font-family: monospace;
+  font-size: 16px;
+
+  box-shadow: inset 0 0 20px #2dd4bf15;
+}
+
+/* Each face is positioned 39px from
+   the center of the 78px cube. */
+
+.front {
+  transform: translateZ(39px);
+}
+
+.back {
+  transform: rotateY(180deg) translateZ(39px);
+}
+
+.left {
+  transform: rotateY(-90deg) translateZ(39px);
+}
+
+.right {
+  transform: rotateY(90deg) translateZ(39px);
+}
+
+.top {
+  transform: rotateX(90deg) translateZ(39px);
+}
+
+.bottom {
+  transform: rotateX(-90deg) translateZ(39px);
+}
+
+/* ==========================================
+   EXPERIMENT 06 — INTERFACE MORPHING
+   ========================================== */
+
+.morphArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+
+  width: 100%;
+  height: 100%;
+}
+
+.morphObject {
+  display: grid;
+  place-items: center;
+
+  width: 100px;
+  height: 100px;
+
+  border: 1px solid #5eead4;
+
+  background: linear-gradient(
+    135deg,
+    #0f766e80,
+    #0e749030
+  );
+
+  box-shadow:
+    0 0 35px #2dd4bf22,
+    inset 0 0 20px #2dd4bf15;
+
+  transition:
+    width 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.morphObject span {
+  color: #99f6e4;
+  font-family: monospace;
+  font-size: 25px;
+}
+
+.circle {
+  border-radius: 50%;
+}
+
+.square {
+  border-radius: 8px;
+}
+
+.pill {
+  width: 160px;
+  border-radius: 999px;
+}
+
+/* ==========================================
+   SECTION FOOTER
+   ========================================== */
+
+.sectionFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  margin-top: 30px;
+  padding-top: 24px;
+
+  border-top: 1px solid #2dd4bf20;
+
+  color: #64748b;
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+}
+
+.sectionFooter > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  color: #5eead4;
+}
+
+/* ==========================================
+   TABLET RESPONSIVENESS
+
+   Changes the gallery from three columns
+   to two columns.
+   ========================================== */
+
+@media (max-width: 1050px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .section {
+    padding: 90px 24px;
+  }
+}
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+
+   Single-column gallery with touch-friendly
+   controls and comfortable spacing.
+   ========================================== */
+
+@media (max-width: 640px) {
+  .section {
+    padding: 75px 16px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .sectionHeader {
+    text-align: center;
+  }
+
+  .eyebrow {
+    justify-content: center;
+
+    font-size: 9px;
+    letter-spacing: 1.2px;
+  }
+
+  .eyebrow > span {
+    width: 18px;
+  }
+
+  .sectionHeader h2 {
+    font-size: clamp(32px, 9vw, 46px);
+  }
+
+  .sectionHeader p {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .galleryHeader {
+    justify-content: center;
+    text-align: center;
+
+    font-size: 9px;
+  }
+
+  .stage {
+    height: 230px;
+  }
+
+  .controlButton,
+  .smallButton {
+    min-height: 44px;
+  }
+
+  .experimentalText {
+    font-size: 30px;
+  }
+
+  .sectionFooter {
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+    font-size: 9px;
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+
+   Respects users who prefer reduced motion.
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .section *,
+  .section *::before,
+  .section *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

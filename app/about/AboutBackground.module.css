@@ -1,0 +1,319 @@
+/* ==========================================
+   DIGITAL NEXUS BACKGROUND
+   Main container and customizable variables
+   ========================================== */
+
+.background {
+  /* Change these to match your portfolio theme. */
+  --background-color: #020617;
+  --primary-glow: 45, 212, 191;
+  --secondary-glow: 56, 189, 248;
+  --grid-color: 45, 212, 191;
+
+  /* Interactive variables updated by JavaScript. */
+  --mouse-x: 50vw;
+  --mouse-y: 50vh;
+  --grid-x: 0px;
+  --grid-y: 0px;
+  --cursor-opacity: 0;
+
+  position: fixed;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+  pointer-events: none;
+
+  background: var(--background-color);
+
+  z-index: 0;
+}
+
+/* ==========================================
+   AMBIENT LIGHTING
+   Creates soft atmospheric lighting.
+   ========================================== */
+
+.ambientOne,
+.ambientTwo,
+.ambientThree {
+  position: absolute;
+
+  border-radius: 50%;
+
+  filter: blur(100px);
+
+  pointer-events: none;
+}
+
+/* Upper-left teal lighting */
+
+.ambientOne {
+  width: 55vw;
+  height: 55vw;
+
+  top: -20%;
+  left: -15%;
+
+  background: radial-gradient(
+    circle,
+    rgba(var(--primary-glow), 0.16),
+    transparent 70%
+  );
+
+  animation: ambientFloatOne 20s ease-in-out infinite;
+}
+
+/* Right-side blue lighting */
+
+.ambientTwo {
+  width: 50vw;
+  height: 50vw;
+
+  top: 15%;
+  right: -20%;
+
+  background: radial-gradient(
+    circle,
+    rgba(var(--secondary-glow), 0.13),
+    transparent 70%
+  );
+
+  animation: ambientFloatTwo 25s ease-in-out infinite;
+}
+
+/* Bottom-center lighting */
+
+.ambientThree {
+  width: 65vw;
+  height: 40vw;
+
+  bottom: -25%;
+  left: 20%;
+
+  background: radial-gradient(
+    ellipse,
+    rgba(var(--primary-glow), 0.12),
+    transparent 70%
+  );
+
+  animation: ambientFloatOne 30s ease-in-out infinite;
+}
+
+/* ==========================================
+   AMBIENT ANIMATIONS
+   ========================================== */
+
+@keyframes ambientFloatOne {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate3d(8%, 12%, 0) scale(1.15);
+  }
+}
+
+@keyframes ambientFloatTwo {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate3d(-10%, -8%, 0) scale(1.2);
+  }
+}
+
+/* ==========================================
+   PERSPECTIVE GRID
+   Creates the futuristic digital floor.
+   ========================================== */
+
+.gridContainer {
+  position: absolute;
+
+  inset: 0;
+
+  perspective: 450px;
+
+  overflow: hidden;
+
+  /* Fade the grid toward the horizon. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 25%,
+    rgba(0, 0, 0, 0.15) 45%,
+    black 100%
+  );
+}
+
+.grid {
+  position: absolute;
+
+  width: 200%;
+  height: 140%;
+
+  left: -50%;
+  top: 35%;
+
+  /* Two gradients create horizontal
+     and vertical grid lines. */
+  background-image:
+    linear-gradient(
+      rgba(var(--grid-color), 0.12) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(var(--grid-color), 0.12) 1px,
+      transparent 1px
+    );
+
+  /* Controls the size of each grid square. */
+  background-size: 65px 65px;
+
+  transform-origin: center top;
+
+  transform:
+    translate3d(var(--grid-x), var(--grid-y), 0)
+    rotateX(65deg);
+
+  transition: transform 300ms ease-out;
+
+  animation: gridMovement 18s linear infinite;
+}
+
+/* Slowly moves the grid toward the visitor. */
+
+@keyframes gridMovement {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: 0 65px;
+  }
+}
+
+/* ==========================================
+   PARTICLE CANVAS
+   ========================================== */
+
+.canvas {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  pointer-events: none;
+}
+
+/* ==========================================
+   INTERACTIVE CURSOR GLOW
+   ========================================== */
+
+.cursorGlow {
+  position: absolute;
+
+  inset: 0;
+
+  background: radial-gradient(
+    450px circle at var(--mouse-x) var(--mouse-y),
+    rgba(var(--primary-glow), 0.1),
+    transparent 75%
+  );
+
+  opacity: var(--cursor-opacity);
+
+  transition: opacity 300ms ease;
+
+  pointer-events: none;
+}
+
+/* ==========================================
+   CINEMATIC VIGNETTE
+   Darkens the edges of the screen.
+   ========================================== */
+
+.vignette {
+  position: absolute;
+
+  inset: 0;
+
+  background: radial-gradient(
+    ellipse at center,
+    transparent 35%,
+    rgba(2, 6, 23, 0.55) 100%
+  );
+}
+
+/* ==========================================
+   MOBILE OPTIMIZATION
+   ========================================== */
+
+@media (max-width: 768px) {
+  .ambientOne,
+  .ambientTwo,
+  .ambientThree {
+    filter: blur(60px);
+  }
+
+  .ambientOne {
+    width: 100vw;
+    height: 100vw;
+  }
+
+  .ambientTwo {
+    width: 90vw;
+    height: 90vw;
+  }
+
+  .ambientThree {
+    width: 100vw;
+    height: 70vw;
+  }
+
+  .gridContainer {
+    perspective: 300px;
+  }
+
+  .grid {
+    width: 300%;
+    left: -100%;
+
+    opacity: 0.65;
+  }
+}
+
+/* Disable mouse effects on touch devices. */
+
+@media (hover: none) {
+  .cursorGlow {
+    display: none;
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+   Respect reduced-motion preferences.
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .ambientOne,
+  .ambientTwo,
+  .ambientThree,
+  .grid {
+    animation: none;
+    transition: none;
+  }
+
+  .cursorGlow {
+    display: none;
+  }
+}

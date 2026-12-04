@@ -1,0 +1,1199 @@
+/* ==========================================
+   PHASE 06 — DEVELOPER JOURNEY
+
+   Visual theme:
+   - Dark glass interfaces
+   - Teal illumination
+   - Cyan gradients
+   - Futuristic timeline
+   ========================================== */
+
+
+/* ==========================================
+   SECTION LAYOUT
+   ========================================== */
+
+.section {
+  position: relative;
+  width: 100%;
+  padding: 120px 24px;
+  scroll-margin-top: 110px;
+
+  color: #f8fafc;
+}
+
+.container {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+}
+
+
+/* ==========================================
+   SECTION HEADING
+   ========================================== */
+
+.heading {
+  margin-bottom: 52px;
+}
+
+.sectionLabel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  margin-bottom: 24px;
+
+  color: #5eead4;
+
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.labelLine {
+  width: 36px;
+  height: 1px;
+
+  background: #2dd4bf;
+  box-shadow: 0 0 12px #2dd4bf;
+}
+
+.heading h2 {
+  margin: 0;
+
+  font-size: clamp(36px, 5vw, 68px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -2px;
+}
+
+.heading h2 span {
+  background: linear-gradient(
+    110deg,
+    #5eead4,
+    #22d3ee,
+    #38bdf8
+  );
+
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.heading p {
+  max-width: 720px;
+
+  margin-top: 24px;
+
+  color: #94a3b8;
+
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+
+/* ==========================================
+   MAIN GLASS PANEL
+   ========================================== */
+
+.journeyPanel {
+  overflow: hidden;
+
+  border: 1px solid rgba(45, 212, 191, 0.16);
+  border-radius: 24px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(11, 32, 43, 0.92),
+    rgba(5, 12, 25, 0.94)
+  );
+
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+
+/* ==========================================
+   PANEL STATUS BAR
+   ========================================== */
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+  padding: 22px 28px;
+
+  border-bottom: 1px solid rgba(45, 212, 191, 0.12);
+
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  color: #5eead4;
+}
+
+.statusDot {
+  display: inline-block;
+
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #2dd4bf;
+
+  box-shadow: 0 0 12px #2dd4bf;
+
+  animation: statusPulse 3s ease-in-out infinite;
+}
+
+.panelId {
+  color: #64748b;
+}
+
+@keyframes statusPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+
+/* ==========================================
+   TWO COLUMN PANEL LAYOUT
+   ========================================== */
+
+.panelBody {
+  display: grid;
+
+  grid-template-columns:
+    minmax(240px, 0.85fr)
+    minmax(0, 2.15fr);
+}
+
+
+/* ==========================================
+   TIMELINE NAVIGATION
+   ========================================== */
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+
+  padding: 34px 26px;
+
+  border-right: 1px solid rgba(45, 212, 191, 0.12);
+
+  background: rgba(8, 25, 36, 0.4);
+}
+
+.timelineHeading {
+  margin-bottom: 34px;
+
+  color: #64748b;
+
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.chapterList {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+
+/* Vertical timeline connection */
+
+.chapterList::before {
+  content: "";
+
+  position: absolute;
+
+  top: 40px;
+  bottom: 40px;
+  left: 21px;
+
+  width: 1px;
+
+  background: linear-gradient(
+    to bottom,
+    #2dd4bf80,
+    #2dd4bf15
+  );
+
+  pointer-events: none;
+}
+
+
+/* ==========================================
+   INDIVIDUAL CHAPTER BUTTONS
+   ========================================== */
+
+.chapterButton {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  width: 100%;
+  min-height: 86px;
+
+  padding: 16px 12px;
+
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  background: transparent;
+
+  color: #94a3b8;
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    background 250ms ease,
+    border-color 250ms ease,
+    color 250ms ease;
+}
+
+.chapterButton:hover {
+  background: rgba(45, 212, 191, 0.04);
+}
+
+.timelineNode {
+  position: relative;
+  z-index: 1;
+
+  display: grid;
+  place-items: center;
+
+  width: 18px;
+  height: 18px;
+
+  flex-shrink: 0;
+
+  border: 1px solid #24505a;
+  border-radius: 50%;
+
+  background: #0b202b;
+
+  transition:
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.timelineNode span {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: #36505c;
+
+  transition:
+    background 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.chapterText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.chapterNumber {
+  color: #64748b;
+
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.chapterName {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.chapterArrow {
+  margin-left: auto;
+
+  color: #5eead4;
+
+  opacity: 0;
+
+  transform: translateX(-6px);
+
+  transition:
+    opacity 250ms ease,
+    transform 250ms ease;
+}
+
+
+/* ==========================================
+   ACTIVE CHAPTER
+   ========================================== */
+
+.activeChapter {
+  border-color: rgba(45, 212, 191, 0.3);
+
+  background: linear-gradient(
+    110deg,
+    rgba(45, 212, 191, 0.12),
+    rgba(45, 212, 191, 0.02)
+  );
+
+  color: #f8fafc;
+}
+
+.activeChapter .chapterNumber {
+  color: #5eead4;
+}
+
+.activeChapter .timelineNode {
+  border-color: #5eead4;
+
+  box-shadow: 0 0 18px #2dd4bf55;
+}
+
+.activeChapter .timelineNode span {
+  background: #f0fdfa;
+
+  box-shadow: 0 0 10px #2dd4bf;
+}
+
+.activeChapter .chapterArrow {
+  opacity: 1;
+
+  transform: translateX(0);
+}
+
+
+/* Previously visited chapters */
+
+.completedChapter .timelineNode {
+  border-color: #2dd4bf80;
+}
+
+.completedChapter .timelineNode span {
+  background: #2dd4bf;
+}
+
+
+/* Timeline footer */
+
+.timelineFooter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-top: auto;
+  padding-top: 40px;
+
+  color: #64748b;
+
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+
+/* ==========================================
+   CHAPTER INSPECTOR
+   ========================================== */
+
+.inspector {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  padding: 42px;
+}
+
+.chapterContent {
+  position: relative;
+
+  flex: 1;
+
+  min-width: 0;
+
+  animation: chapterReveal 400ms ease both;
+}
+
+
+/* Smooth entrance for newly selected content */
+
+@keyframes chapterReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* ==========================================
+   DECORATIVE CHAPTER NUMBER
+   ========================================== */
+
+.watermark {
+  position: absolute;
+
+  top: -28px;
+  right: 0;
+
+  color: rgba(45, 212, 191, 0.035);
+
+  font-size: clamp(100px, 14vw, 200px);
+  font-weight: 800;
+  line-height: 1;
+
+  user-select: none;
+  pointer-events: none;
+}
+
+
+/* ==========================================
+   CHAPTER METADATA
+   ========================================== */
+
+.chapterMeta {
+  position: relative;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+
+  margin-bottom: 30px;
+
+  color: #5eead4;
+
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.chapterMeta span:last-child {
+  padding: 7px 10px;
+
+  border: 1px solid rgba(45, 212, 191, 0.15);
+  border-radius: 6px;
+
+  background: rgba(45, 212, 191, 0.04);
+
+  color: #94a3b8;
+
+  font-size: 9px;
+}
+
+
+/* ==========================================
+   CHAPTER TYPOGRAPHY
+   ========================================== */
+
+.chapterTitle {
+  position: relative;
+
+  margin: 0;
+
+  font-size: clamp(28px, 3.5vw, 46px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1.5px;
+}
+
+.subtitle {
+  margin-top: 12px;
+
+  color: #5eead4;
+
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.description {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  margin-top: 28px;
+
+  color: #a3b4c6;
+
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.description p {
+  margin: 0;
+}
+
+
+/* ==========================================
+   SKILL TAGS
+   ========================================== */
+
+.skillsSection {
+  margin-top: 34px;
+}
+
+.skillsSection h4 {
+  margin-bottom: 16px;
+
+  color: #5eead4;
+
+  font-family: monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.skill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 10px 14px;
+
+  border: 1px solid rgba(45, 212, 191, 0.12);
+  border-radius: 7px;
+
+  background: rgba(5, 15, 27, 0.6);
+
+  color: #b4c4d3;
+
+  font-size: 12px;
+}
+
+.skill span {
+  width: 5px;
+  height: 5px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #2dd4bf;
+
+  box-shadow: 0 0 8px #2dd4bf55;
+}
+
+
+/* ==========================================
+   PERSONAL INSIGHT PANEL
+   ========================================== */
+
+.insight {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+
+  margin-top: 32px;
+  padding: 22px;
+
+  border: 1px solid rgba(45, 212, 191, 0.1);
+  border-left: 2px solid #2dd4bf;
+  border-radius: 0 10px 10px 0;
+
+  background: rgba(45, 212, 191, 0.035);
+}
+
+.quoteMark {
+  color: #2dd4bf;
+
+  font-family: Georgia, serif;
+  font-size: 52px;
+  line-height: 0.9;
+}
+
+.insightLabel {
+  color: #5eead4;
+
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.insight p {
+  margin-top: 10px;
+
+  color: #b4c4d3;
+
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.8;
+}
+
+
+/* ==========================================
+   PREVIOUS AND NEXT BUTTONS
+   ========================================== */
+
+.navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-top: 36px;
+  padding-top: 24px;
+
+  border-top: 1px solid rgba(45, 212, 191, 0.1);
+}
+
+.navigation button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  min-height: 44px;
+
+  padding: 12px 18px;
+
+  border: 1px solid rgba(45, 212, 191, 0.2);
+  border-radius: 8px;
+
+  background: rgba(45, 212, 191, 0.05);
+
+  color: #99f6e4;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 200ms ease,
+    border-color 200ms ease;
+}
+
+.navigation button:hover:not(:disabled) {
+  border-color: #2dd4bf;
+
+  background: rgba(45, 212, 191, 0.12);
+}
+
+.navigation button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.chapterCounter {
+  color: #64748b;
+
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+
+  white-space: nowrap;
+}
+
+
+/* ==========================================
+   JOURNEY PROGRESS BAR
+   ========================================== */
+
+.progressSection {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+
+  padding: 24px 28px;
+
+  border-top: 1px solid rgba(45, 212, 191, 0.12);
+
+  background: rgba(5, 12, 25, 0.35);
+}
+
+.progressSection > span {
+  color: #64748b;
+
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+
+  white-space: nowrap;
+}
+
+.progressTrack {
+  position: relative;
+
+  flex: 1;
+
+  min-width: 0;
+  height: 5px;
+
+  border-radius: 20px;
+
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.progressFill {
+  height: 100%;
+
+  border-radius: inherit;
+
+  background: linear-gradient(
+    90deg,
+    #14b8a6,
+    #5eead4,
+    #22d3ee
+  );
+
+  box-shadow: 0 0 15px #2dd4bf66;
+
+  transition: width 500ms cubic-bezier(
+    0.22,
+    1,
+    0.36,
+    1
+  );
+}
+
+.progressSection strong {
+  min-width: 40px;
+
+  color: #5eead4;
+
+  font-family: monospace;
+  font-size: 12px;
+  text-align: right;
+}
+
+
+/* ==========================================
+   PROFESSIONAL VALUES GRID
+   ========================================== */
+
+.valuesGrid {
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 20px;
+
+  margin-top: 24px;
+}
+
+.valueCard {
+  min-width: 0;
+
+  padding: 28px;
+
+  border: 1px solid rgba(45, 212, 191, 0.12);
+  border-radius: 18px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(11, 32, 43, 0.8),
+    rgba(5, 12, 25, 0.8)
+  );
+
+  transition:
+    transform 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.valueTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-bottom: 22px;
+}
+
+.valueIcon {
+  display: grid;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+
+  border: 1px solid rgba(45, 212, 191, 0.2);
+  border-radius: 10px;
+
+  background: rgba(45, 212, 191, 0.05);
+
+  color: #2dd4bf;
+
+  font-size: 26px;
+}
+
+.valueNumber {
+  color: #64748b;
+
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.valueCard h3 {
+  margin: 0;
+
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.valueCard p {
+  margin-top: 12px;
+
+  color: #94a3b8;
+
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+
+/* Only apply hover movement on devices
+   that actually support mouse hovering. */
+
+@media (hover: hover) and (pointer: fine) {
+  .valueCard:hover {
+    transform: translateY(-5px);
+
+    border-color: rgba(45, 212, 191, 0.35);
+
+    box-shadow: 0 10px 30px rgba(45, 212, 191, 0.06);
+  }
+}
+
+
+/* ==========================================
+   KEYBOARD ACCESSIBILITY
+   ========================================== */
+
+.chapterButton:focus-visible,
+.navigation button:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 4px;
+}
+
+
+/* ==========================================
+   TABLET RESPONSIVENESS
+   ========================================== */
+
+@media (max-width: 1024px) {
+  .section {
+    padding: 90px 24px;
+  }
+
+  .panelBody {
+    grid-template-columns:
+      minmax(210px, 0.8fr)
+      minmax(0, 2.2fr);
+  }
+
+  .timeline {
+    padding: 28px 18px;
+  }
+
+  .inspector {
+    padding: 30px;
+  }
+
+  .valueCard {
+    padding: 22px;
+  }
+}
+
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+
+   Converts the vertical timeline into a
+   compact two-column chapter selector.
+
+   The inspector moves underneath.
+   ========================================== */
+
+@media (max-width: 768px) {
+  .section {
+    padding: 80px 18px;
+    scroll-margin-top: 100px;
+  }
+
+  .heading {
+    margin-bottom: 36px;
+
+    text-align: center;
+  }
+
+  .sectionLabel {
+    justify-content: center;
+
+    font-size: 9px;
+    letter-spacing: 1.4px;
+  }
+
+  .heading h2 {
+    font-size: clamp(32px, 8vw, 46px);
+    letter-spacing: -1.5px;
+  }
+
+  .heading p {
+    margin-top: 20px;
+
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .journeyPanel {
+    border-radius: 18px;
+  }
+
+  .panelHeader {
+    padding: 18px 16px;
+
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .panelBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .timeline {
+    padding: 22px 16px;
+
+    border-right: none;
+    border-bottom: 1px solid rgba(45, 212, 191, 0.12);
+  }
+
+  .timelineHeading {
+    margin-bottom: 18px;
+  }
+
+  .chapterList {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+  }
+
+  /* Remove the vertical connecting line. */
+
+  .chapterList::before {
+    display: none;
+  }
+
+  .chapterButton {
+    min-height: 76px;
+
+    gap: 10px;
+    padding: 12px 10px;
+
+    border-color: rgba(45, 212, 191, 0.08);
+
+    background: rgba(5, 15, 27, 0.4);
+  }
+
+  .activeChapter {
+    border-color: rgba(45, 212, 191, 0.4);
+
+    background: rgba(45, 212, 191, 0.09);
+  }
+
+  .chapterNumber {
+    font-size: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .chapterName {
+    font-size: 13px;
+  }
+
+  .chapterArrow {
+    display: none;
+  }
+
+  .timelineNode {
+    width: 14px;
+    height: 14px;
+  }
+
+  .timelineFooter {
+    display: none;
+  }
+
+  .inspector {
+    padding: 26px 20px;
+  }
+
+  .chapterMeta {
+    gap: 10px;
+    margin-bottom: 22px;
+
+    font-size: 9px;
+  }
+
+  .chapterTitle {
+    font-size: clamp(27px, 7vw, 36px);
+  }
+
+  .subtitle {
+    font-size: 13px;
+  }
+
+  .description {
+    font-size: 14px;
+    line-height: 1.85;
+  }
+
+  .skill {
+    padding: 9px 11px;
+
+    font-size: 11px;
+  }
+
+  .insight {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .insight p {
+    font-size: 13px;
+  }
+
+  .navigation {
+    gap: 8px;
+  }
+
+  .navigation button {
+    gap: 7px;
+    padding: 10px 12px;
+
+    font-size: 11px;
+  }
+
+  .progressSection {
+    gap: 12px;
+    padding: 20px 16px;
+  }
+
+  .progressSection > span {
+    font-size: 8px;
+  }
+
+  .valuesGrid {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 14px;
+  }
+
+  .valueCard {
+    padding: 24px;
+  }
+}
+
+
+/* ==========================================
+   EXTRA SMALL MOBILE SCREENS
+   ========================================== */
+
+@media (max-width: 380px) {
+  .section {
+    padding-inline: 14px;
+  }
+
+  .timeline {
+    padding-inline: 12px;
+  }
+
+  .inspector {
+    padding-inline: 16px;
+  }
+
+  .chapterButton {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+
+  .chapterName {
+    font-size: 12px;
+  }
+
+  .chapterNumber {
+    font-size: 7px;
+  }
+
+  .navigation {
+    flex-wrap: wrap;
+  }
+
+  .chapterCounter {
+    order: -1;
+
+    width: 100%;
+
+    text-align: center;
+  }
+
+  .navigation button {
+    flex: 1;
+  }
+
+  .progressSection {
+    flex-wrap: wrap;
+  }
+
+  .progressSection > span {
+    width: 100%;
+  }
+}
+
+
+/* ==========================================
+   REDUCED MOTION ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .section *,
+  .section *::before,
+  .section *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .valueCard:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,471 @@
+/* ==========================================
+   HERO SECTION
+   ========================================== */
+
+.hero {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 100svh;
+
+  padding: 130px 6% 100px;
+}
+
+/* ==========================================
+   DESKTOP TWO-COLUMN LAYOUT
+   ========================================== */
+
+.container {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.15fr)
+    minmax(0, 0.85fr);
+
+  align-items: center;
+
+  gap: clamp(35px, 6vw, 100px);
+
+  width: 100%;
+  max-width: 1350px;
+
+  margin: 0 auto;
+}
+
+/* ==========================================
+   INTRODUCTION CONTENT
+   ========================================== */
+
+.content {
+  position: relative;
+
+  min-width: 0;
+
+  animation: revealContent 900ms ease both;
+}
+
+/* Smooth entrance animation */
+
+@keyframes revealContent {
+  from {
+    opacity: 0;
+
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================
+   ONLINE STATUS BADGE
+   ========================================== */
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 9px 16px;
+
+  border: 1px solid rgba(45, 212, 191, 0.2);
+  border-radius: 100px;
+
+  background: rgba(45, 212, 191, 0.04);
+
+  color: #5eead4;
+
+  font-family: monospace;
+  font-size: 10px;
+
+  letter-spacing: 0.2em;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: #2dd4bf;
+
+  box-shadow: 0 0 12px #2dd4bf;
+
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ==========================================
+   TYPOGRAPHY
+   ========================================== */
+
+.eyebrow {
+  margin-top: 32px;
+  margin-bottom: 18px;
+
+  color: #22d3ee;
+
+  font-family: monospace;
+  font-size: 12px;
+
+  letter-spacing: 0.3em;
+}
+
+.heading {
+  margin: 0;
+
+  color: #f8fafc;
+
+  font-size: clamp(44px, 5.8vw, 90px);
+  font-weight: 700;
+
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+}
+
+/* Teal-to-cyan gradient heading */
+
+.gradientText {
+  display: block;
+
+  margin-top: 5px;
+
+  background: linear-gradient(
+    100deg,
+    #5eead4,
+    #22d3ee,
+    #38bdf8
+  );
+
+  background-clip: text;
+  -webkit-background-clip: text;
+
+  color: transparent;
+}
+
+/* ==========================================
+   PERSONAL INTRODUCTION
+   ========================================== */
+
+.introduction {
+  max-width: 560px;
+
+  margin-top: 30px;
+}
+
+.introName {
+  margin-bottom: 12px;
+
+  color: #e2e8f0;
+
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 600;
+}
+
+.description {
+  margin-top: 12px;
+
+  color: #94a3b8;
+
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+/* ==========================================
+   ACTION BUTTONS
+   ========================================== */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 14px;
+
+  margin-top: 32px;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 20px;
+
+  min-height: 50px;
+
+  padding: 14px 24px;
+
+  border: 1px solid transparent;
+  border-radius: 10px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  text-decoration: none;
+
+  transition:
+    transform 250ms ease,
+    background 250ms ease,
+    box-shadow 250ms ease,
+    border-color 250ms ease;
+}
+
+/* Main call-to-action button */
+
+.primaryButton {
+  border-color: rgba(45, 212, 191, 0.5);
+
+  background: rgba(45, 212, 191, 0.12);
+
+  color: #99f6e4;
+}
+
+.primaryButton:hover {
+  transform: translateY(-3px);
+
+  background: rgba(45, 212, 191, 0.2);
+
+  box-shadow: 0 0 30px rgba(45, 212, 191, 0.15);
+}
+
+/* Secondary navigation button */
+
+.secondaryButton {
+  border-color: rgba(148, 163, 184, 0.2);
+
+  background: rgba(15, 23, 42, 0.5);
+
+  color: #cbd5e1;
+}
+
+.secondaryButton:hover {
+  transform: translateY(-3px);
+
+  border-color: rgba(45, 212, 191, 0.4);
+
+  color: #99f6e4;
+}
+
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 4px;
+}
+
+/* ==========================================
+   PROFESSIONAL FOCUS LABELS
+   ========================================== */
+
+.focusAreas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: 12px;
+
+  margin-top: 32px;
+
+  color: #64748b;
+
+  font-family: monospace;
+  font-size: 10px;
+
+  letter-spacing: 0.16em;
+}
+
+.separator {
+  width: 4px;
+  height: 4px;
+
+  border-radius: 50%;
+
+  background: #2dd4bf;
+}
+
+/* ==========================================
+   RIGHT-SIDE VISUAL
+   ========================================== */
+
+.visual {
+  position: relative;
+
+  min-width: 0;
+
+  animation: revealContent 1s 150ms ease both;
+}
+
+/* ==========================================
+   SCROLL INDICATOR
+   ========================================== */
+
+.scrollIndicator {
+  position: absolute;
+
+  bottom: 20px;
+  left: 50%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 12px;
+
+  transform: translateX(-50%);
+
+  color: #64748b;
+
+  font-family: monospace;
+  font-size: 9px;
+
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+}
+
+.scrollLine {
+  width: 1px;
+  height: 35px;
+
+  background: linear-gradient(
+    to bottom,
+    #2dd4bf,
+    transparent
+  );
+}
+
+/* ==========================================
+   TABLET RESPONSIVENESS
+   ========================================== */
+
+@media (max-width: 1024px) {
+  .hero {
+    padding: 120px 5% 90px;
+  }
+
+  .container {
+    gap: 30px;
+  }
+
+  .heading {
+    font-size: clamp(42px, 6vw, 65px);
+  }
+
+  .description {
+    font-size: 15px;
+  }
+}
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+   Switches from two columns to one.
+   ========================================== */
+
+@media (max-width: 800px) {
+  .hero {
+    min-height: auto;
+
+    padding: 125px 24px 80px;
+  }
+
+  .container {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 45px;
+  }
+
+  .content {
+    text-align: center;
+  }
+
+  .heading {
+    font-size: clamp(42px, 10vw, 72px);
+  }
+
+  .introduction {
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .actions,
+  .focusAreas {
+    justify-content: center;
+  }
+
+  .visual {
+    width: 100%;
+    max-width: 480px;
+
+    margin: 0 auto;
+  }
+
+  .scrollIndicator {
+    display: none;
+  }
+}
+
+/* Smaller phone screens */
+
+@media (max-width: 420px) {
+  .hero {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .primaryButton,
+  .secondaryButton {
+    width: 100%;
+  }
+
+  .focusAreas {
+    gap: 8px;
+
+    font-size: 9px;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+  }
+}
+
+/* ==========================================
+   REDUCED-MOTION ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .content,
+  .visual,
+  .statusDot {
+    animation: none;
+  }
+
+  .primaryButton,
+  .secondaryButton {
+    transition: none;
+  }
+
+  .primaryButton:hover,
+  .secondaryButton:hover {
+    transform: none;
+  }
+}

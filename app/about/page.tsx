@@ -1,18 +1,55 @@
-import type { Metadata } from "next";
-import AboutMe from "../components/AboutMe";
+import AboutBackground from "./AboutBackground";
+import AboutHero from "./AboutHero";
+import TechOrbit from "./TechOrbit";
+import DeveloperLab from "./DeveloperLab";
+import ExperimentalZone from "./ExperimentalZone";
+import DeveloperJourney from "./DeveloperJourney";
+import FinalConnection from "./FinalConnection";
 
-// Route-specific metadata; replace the generic title and description with final public copy.
-export const metadata: Metadata = {
-  title: "About Me | Developer Portfolio",
-  description:
-    "Discover my journey, passion for software engineering, and approach to technology.",
-};
+// ==========================================
+// ABOUT ME PAGE
+//
+// Combines all completed development phases.
+// ==========================================
 
 export default function AboutPage() {
-  // The AboutMe component owns the story, scroll behavior, and image gallery.
   return (
-    <main>
-      <AboutMe />
+    <main className="relative isolate min-h-screen overflow-hidden bg-[#020617] text-white">
+
+      {/* PHASE 01 — Digital Nexus Background */}
+
+      <AboutBackground />
+
+      {/* Keeps content above the background. */}
+
+      <div className="relative z-10">
+
+        {/* PHASE 02 — Developer Identity */}
+
+        <AboutHero />
+
+        {/* PHASE 03 — Technology Ecosystem */}
+
+        <TechOrbit />
+
+        {/* PHASE 04 — Developer Lab */}
+
+        <DeveloperLab />
+
+        {/* PHASE 05 — Experimental Zone */}
+
+        <ExperimentalZone />
+
+        {/* PHASE 06 — Developer Journey */}
+
+        <DeveloperJourney />
+
+        {/* PHASE 07 — The Final Connection */}
+
+        <FinalConnection />
+
+      </div>
+
     </main>
   );
 }

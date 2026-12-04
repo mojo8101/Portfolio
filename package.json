@@ -15,7 +15,8 @@
     "postcss": "^8.5.34",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-hover-video-player": "^10.0.2"
+    "react-hover-video-player": "^10.0.2",
+    "react-icons": "^5.7.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
