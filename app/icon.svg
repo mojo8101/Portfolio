@@ -1,0 +1,66 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 200 200"
+  width="200"
+  height="200"
+>
+  <!-- Perfect black circular background -->
+  <circle cx="100" cy="100" r="100" fill="#000000" />
+
+  <!-- Teal gradient for the letter J -->
+  <defs>
+    <linearGradient id="teal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5D4" />
+      <stop offset="100%" stop-color="#00FFEA" />
+    </linearGradient>
+  </defs>
+
+  <!-- JB logo positioning and sizing -->
+  <g transform="translate(15, 58)">
+
+    <!-- Teal letter J -->
+    <path
+      d="
+        M 79 12
+        H 94
+        L 73 84
+        H 16
+        C 2 84 -2 75 2 63
+        L 6 52
+        H 24
+        L 20 64
+        H 53
+        Q 65 64 69 51
+        Z
+      "
+      fill="url(#teal)"
+    />
+
+    <!-- White letter B with transparent cutouts -->
+    <path
+      d="
+        M 94 0
+        H 143
+        C 177 0 177 32 152 42
+        C 178 50 165 84 139 84
+        H 70
+        Z
+
+        M 108 16
+        L 102 34
+        H 139
+        C 153 34 158 16 143 16
+        Z
+
+        M 97 49
+        L 91 67
+        H 133
+        C 148 67 153 49 138 49
+        Z
+      "
+      fill="#FFFFFF"
+      fill-rule="evenodd"
+    />
+
+  </g>
+</svg>
