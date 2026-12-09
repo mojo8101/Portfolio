@@ -6,6 +6,7 @@ import "./globals.css";
 import Navbar from "./components/Navbar";
 import PointerFillEffect from "./components/PointerFillEffect";
 
+
 // ==========================================
 // GLOBAL FONTS
 //
@@ -27,23 +28,100 @@ const orbitron = Orbitron({
 });
 
 // ==========================================
-// GLOBAL METADATA
+// GLOBAL SEO METADATA
 //
-// Shared browser tab information and icons.
-//
-// We will expand this during Phase 08.10
-// when we work on SEO and metadata.
+// Helps Google understand my website,
+// improves search engine visibility,
+// and controls social media previews.
 // ==========================================
 
 export const metadata: Metadata = {
-  title: "Portfolio | Software Developer",
+
+  // ========================================
+  // OFFICIAL WEBSITE DOMAIN
+  // ========================================
+
+  metadataBase: new URL(
+    "https://www.josephbeardsley.com"
+  ),
+
+  // ========================================
+  // WEBSITE TITLES
+  // Default title and individual page format.
+  // ========================================
+
+  title: {
+    default: "Joseph Beardsley | Full-Stack Developer Portfolio",
+    template: "%s | Joseph Beardsley",
+  },
+
+  // ========================================
+  // WEBSITE DESCRIPTION
+  // Describes my portfolio to search engines.
+  // ========================================
 
   description:
-    "Professional software development portfolio showcasing modern web applications, AI integrations, and technology solutions.",
+    "Explore Joseph Beardsley's developer portfolio, featuring modern, responsive, and interactive web applications built with Next.js, React, TypeScript, and full-stack technologies.",
 
-  icons: {
-    icon: "/images/JB-logo.svg",
+  // ========================================
+  // WEBSITE AUTHOR
+  // ========================================
+
+  authors: [
+    {
+      name: "Joseph Beardsley",
+      url: "https://www.josephbeardsley.com",
+    },
+  ],
+
+  creator: "Joseph Beardsley",
+
+  // ========================================
+  // SEARCH ENGINE INDEXING PERMISSIONS
+  // Allows Google to index public pages
+  // and follow links throughout the website.
+  // ========================================
+
+  robots: {
+    index: true,
+    follow: true,
   },
+
+  // ========================================
+  // OPEN GRAPH METADATA
+  // Controls previews when my website
+  // is shared on social media platforms.
+  // ========================================
+
+  openGraph: {
+    title: "Joseph Beardsley | Developer Portfolio",
+
+    description:
+      "Discover my projects, technical skills, and journey into full-stack web development.",
+
+    url: "https://www.josephbeardsley.com",
+
+    siteName: "Joseph Beardsley Portfolio",
+
+    locale: "en_US",
+
+    type: "website",
+  },
+
+  // ========================================
+  // X / TWITTER METADATA
+  // Controls previews when sharing links.
+  // ========================================
+
+  twitter: {
+    card: "summary",
+
+    title: "Joseph Beardsley | Developer Portfolio",
+
+    description:
+      "Modern web development, interactive experiences, and full-stack projects.",
+  },
+
 };
 
 // ==========================================

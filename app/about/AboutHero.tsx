@@ -39,11 +39,11 @@ export default function AboutHero() {
 
           </div>
 
-          {/* Small introductory label */}
+        {/* Small introductory label */}
 
-          <p className={styles.eyebrow}>
-            // BEHIND THE CODE
-          </p>
+        <p className={styles.eyebrow}>
+          {"// BEHIND THE CODE"}
+        </p>
 
           {/* Main heading */}
 
